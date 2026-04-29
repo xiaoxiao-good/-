@@ -1,0 +1,3853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>石化产品仓储罐区台账填报系统</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            padding: 24px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-danger {
+            background: #ff4757;
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #ff3344;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-success {
+            background: #2ed573;
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            background: #26b863;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .nav-tab {
+            padding: 16px 32px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 15px;
+            font-weight: 500;
+            color: #666;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab:hover {
+            color: #667eea;
+            background: #f0f0f8;
+        }
+
+        .nav-tab.active {
+            color: #667eea;
+            background: #fff;
+        }
+
+        .nav-tab.active::after {
+            content: "";
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px 3px 0 0;
+        }
+
+        .nav-tab .badge {
+            background: #ff4757;
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-left: 6px;
+        }
+
+        .content {
+            padding: 32px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 16px 24px;
+            font-weight: 600;
+            font-size: 16px;
+            color: #333;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-group label .required {
+            color: #ff4757;
+            margin-left: 4px;
+        }
+
+        .form-control {
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-control.error {
+            border-color: #ff4757;
+        }
+
+        .form-control[readonly] {
+            background: #f8f9fa;
+        }
+
+        textarea.form-control {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        select.form-control {
+            cursor: pointer;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #e0e0e0;
+            white-space: nowrap;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        tr:hover {
+            background: #f0f0f8;
+        }
+
+        td input, td select, td textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        td input:focus, td select:focus, td textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .tank-area {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .tank-area-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tank-area-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .tank-area-body {
+            padding: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #666;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .disclaimer-modal {
+            background: #fff;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow: hidden;
+            animation: modalIn 0.3s ease;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.4);
+        }
+
+        .disclaimer-content {
+            padding: 40px;
+        }
+
+        .disclaimer-title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a1a2e;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .disclaimer-body {
+            color: #333;
+            font-size: 15px;
+            line-height: 2;
+            margin-bottom: 30px;
+        }
+
+        .disclaimer-body p {
+            margin-bottom: 15px;
+            text-indent: 2em;
+        }
+
+        .disclaimer-body p:first-child {
+            font-weight: bold;
+            text-indent: 0;
+        }
+
+        .disclaimer-footer {
+            text-align: center;
+        }
+
+        .disclaimer-footer .btn {
+            padding: 12px 40px;
+            font-size: 16px;
+        }
+
+        .modal {
+            background: #fff;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow: hidden;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .modal-header-actions {
+            position: absolute;
+            top: 16px;
+            right: 48px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            opacity: 0.8;
+        }
+
+        .modal-close:hover {
+            opacity: 1;
+        }
+
+        .modal-body {
+            padding: 24px;
+            max-height: calc(90vh - 140px);
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .modal-alert {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #856404;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-alert::before {
+            content: "⚠️";
+            font-size: 16px;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .hint-error {
+            color: #ff4757;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-card-label {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: #fff;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: toastIn 0.3s ease;
+            max-width: 350px;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .toast.success { border-left: 4px solid #2ed573; }
+        .toast.error { border-left: 4px solid #ff4757; }
+        .toast.warning { border-left: 4px solid #ffa502; }
+
+        .toast-icon {
+            font-size: 20px;
+        }
+
+        .toast-message {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .goods-hint {
+            background: #f0f8ff;
+            border: 1px solid #d0e8ff;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+        }
+
+        .goods-hint h4 {
+            font-size: 13px;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .goods-hint ul {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            list-style: none;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .goods-hint li {
+            background: #fff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+
+        .steps-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 32px;
+            padding: 0 20px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            color: #999;
+            font-size: 13px;
+        }
+
+        .step.active {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .step.completed {
+            color: #2ed573;
+        }
+
+        .step-number {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .step.active .step-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+
+        .step.completed .step-number {
+            background: #2ed573;
+            color: #fff;
+        }
+
+        .step-line {
+            width: 30px;
+            height: 2px;
+            background: #e0e0e0;
+        }
+
+        /* 证照卡片样式 */
+        .license-card {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .license-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #ddd;
+        }
+
+        .license-card-title {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .license-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        /* 证照信息输入区域 */
+        .license-section {
+            border: 2px dashed #ddd;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 16px;
+        }
+
+        .license-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .license-section-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .sup {
+            font-size: 0.6em;
+            vertical-align: super;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+
+            .nav-tabs {
+                overflow-x: auto;
+            }
+
+            .nav-tab {
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+
+            .content {
+                padding: 16px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .steps-indicator {
+                display: none;
+            }
+
+            .license-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+
+            .header, .nav-tabs, .btn, .actions {
+                display: none !important;
+            }
+
+            .card, .tank-area {
+                break-inside: avoid;
+            }
+        }
+
+        .import-section {
+            border: 2px dashed #ddd;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            background: #fafafa;
+        }
+
+        .import-section.dragover {
+            border-color: #667eea;
+            background: #f0f0f8;
+        }
+
+        .import-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .import-section input[type="file"] {
+            display: none;
+        }
+
+        /* 关联提示 */
+        .relation-tip {
+            background: #e8f5e9;
+            border: 1px solid #4caf50;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #2e7d32;
+        }
+
+        .relation-tip strong {
+            color: #1b5e20;
+        }
+        .consistency-check {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .consistency-header {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        .consistency-body {
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+        .consistency-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        .consistency-label {
+            font-weight: 500;
+            color: #333;
+        }
+        .table2-val, .table3-val {
+            font-weight: 600;
+            color: #333;
+        }
+        .consistency-status {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .consistency-status.matching {
+            background: #d4edda;
+            color: #155724;
+        }
+        .consistency-status.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .consistency-status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .consistency-status.no-record {
+            background: #e2e3e5;
+            color: #6c757d;
+        }
+        .consistency-summary {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #dee2e6;
+            font-size: 14px;
+        }
+        .consistency-summary.warning {
+            color: #856404;
+        }
+        .consistency-summary.error {
+            color: #721c24;
+        }
+        .consistency-summary.all-matching {
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>石化产品仓储罐区台账填报系统</h1>
+            <div class="header-actions">
+                <button class="btn btn-secondary" id="testBtn">
+                    导入数据
+                </button>
+                <button class="btn btn-primary" onclick="exportExcel()">
+                    导出Excel
+                </button>
+            </div>
+        </div>
+
+        <div class="steps-indicator">
+            <div class="step active" id="step1">
+                <span class="step-number">1</span>
+                <span>填写企业信息</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step" id="step2">
+                <span class="step-number">2</span>
+                <span>填写罐区储罐</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step" id="step3">
+                <span class="step-number">3</span>
+                <span>货物统计</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step" id="step4">
+                <span class="step-number">4</span>
+                <span>物流信息</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step" id="step5">
+                <span class="step-number">5</span>
+                <span>导出数据</span>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="table1">
+                表1：企业信息及储罐静态表
+            </button>
+            <button class="nav-tab" data-tab="table2">
+                表2：货物信息统计表
+                <span class="badge" id="table2Count">0</span>
+            </button>
+            <button class="nav-tab" data-tab="table3">
+                表3：物流信息统计表
+                <span class="badge" id="table3Count">0</span>
+            </button>
+        </div>
+
+        <div class="content">
+            <!-- 表1 -->
+            <div class="tab-content active" id="table1">
+                <div class="card">
+                    <div class="card-header">
+                        <span>一、企业基本信息</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>纳税人识别号 <span class="required">*</span></label>
+                                <input type="text" class="form-control" id="taxId" placeholder="统一社会信用代码（18位）" maxlength="18" onblur="validateTaxId()">
+                            </div>
+                            <div class="form-group">
+                                <label>纳税人名称 <span class="required">*</span></label>
+                                <input type="text" class="form-control" id="companyName" placeholder="请输入企业名称">
+                            </div>
+                            <div class="form-group">
+                                <label>主管税务机关 <span class="required">*</span></label>
+                                <select class="form-control" id="taxAuthority">
+                                    <option value="">请选择</option>
+                                    <option value="茂名市茂南区税务局公馆税务分局">茂名市茂南区税务局公馆税务分局</option>
+                                    <option value="茂名市茂南区税务局羊角税务分局">茂名市茂南区税务局羊角税务分局</option>
+                                    <option value="茂名市茂南区税务局河东税务分局">茂名市茂南区税务局河东税务分局</option>
+                                    <option value="茂名市茂南区税务局新坡税务分局">茂名市茂南区税务局新坡税务分局</option>
+                                    <option value="茂名市茂南区税务局山阁税务分局">茂名市茂南区税务局山阁税务分局</option>
+                                    <option value="茂名市茂南区税务局茂南开发区税务分局">茂名市茂南区税务局茂南开发区税务分局</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>税务登记时间 <span class="required">*</span></label>
+                                <input type="date" class="form-control" id="taxRegDate">
+                                <span class="hint">格式：yyyy年mm月dd日</span>
+                            </div>
+                            <div class="form-group">
+                                <label>法定代表人 <span class="required">*</span></label>
+                                <input type="text" class="form-control" id="contact" placeholder="请输入法定代表人姓名">
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label>联系人及联系方式 <span class="required">*</span></label>
+                                <input type="text" class="form-control" id="phone" placeholder="一般填写财务负责人及联系电话">
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label>经营范围 <span class="required">*</span></label>
+                                <textarea class="form-control" id="businessScope" placeholder="按照营业执照内容填写。多个项目之间以标点符号,分隔开。"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>企业类型 <span class="required">*</span></label>
+                                <select class="form-control" id="companyType">
+                                    <option value="">请选择</option>
+                                    <option value="国有企业">国有企业</option>
+                                    <option value="民营企业">民营企业</option>
+                                    <option value="外资企业">外资企业</option>
+                                    <option value="个人">个人</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>身份归类 <span class="required">*</span></label>
+                                <select class="form-control" id="identityType">
+                                    <option value="">请选择</option>
+                                    <option value="石化产品经销企业">石化产品经销企业</option>
+                                    <option value="石化产品仓储企业">石化产品仓储企业</option>
+                                    <option value="石化产品生产企业">石化产品生产企业</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label>企业地址 <span class="required">*</span></label>
+                                <input type="text" class="form-control" id="companyAddress" placeholder="税务登记注册地址">
+                            </div>
+                        </div>
+
+                        <!-- 相关证照情况 -->
+                        <div class="license-section">
+                            <div class="license-section-header">
+                                <span class="license-section-title">相关证照情况</span>
+                                <button class="btn btn-primary btn-sm" onclick="addLicense()">
+                                    + 添加证照
+                                </button>
+                            </div>
+                            <div id="licenseList"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span>二、罐区及储罐信息</span>
+                        <button class="btn btn-primary btn-sm" onclick="addTankArea()">
+                            + 添加罐区
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-card-value" id="totalAreas">0</div>
+                                <div class="stat-card-label">罐区数量</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-card-value" id="totalTanks">0</div>
+                                <div class="stat-card-label">储罐数量</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-card-value" id="totalVolume">0</div>
+                                <div class="stat-card-label">总容积(m³)</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-card-value" id="totalCapacity">0</div>
+                                <div class="stat-card-label">总容量(吨)</div>
+                            </div>
+                        </div>
+
+                        <div id="tankAreasList">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">🏭</div>
+                                <h3>暂无罐区信息</h3>
+                                <p>点击上方"添加罐区"按钮开始录入</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 表2 -->
+            <div class="tab-content" id="table2">
+                <div class="card">
+                    <div class="card-header">
+                        <span>货物信息统计表（按月填报）</span>
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <span>填报属期：</span>
+                            <input type="month" class="form-control" id="reportPeriod" style="width: 180px;">
+                            <button class="btn btn-secondary btn-sm" onclick="refreshFromTable1()" id="btnRefreshFromTable1" style="display: none;">
+                                刷新表1数据
+                            </button>
+                            <button class="btn btn-primary btn-sm" onclick="addGoodsRecord()">
+                                + 添加记录
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="goods-hint">
+                            <h4>货物名称提示（仅供参考，可自由填写）</h4>
+                            <ul>
+                                <li>92#汽油</li>
+                                <li>95#汽油</li>
+                                <li>汽油组分油</li>
+                                <li>-20#柴油</li>
+                                <li>-10#柴油</li>
+                                <li>0#柴油</li>
+                                <li>5#柴油</li>
+                                <li>5#工业白油</li>
+                                <li>7#工业白油</li>
+                                <li>轻质白油</li>
+                                <li>化妆品级白油</li>
+                                <li>N型橡胶增塑剂</li>
+                                <li>A型橡胶增塑剂</li>
+                            </ul>
+                        </div>
+                        <div class="relation-tip">
+                            <strong>提示：</strong>表2中入库/出库数量不为0的记录，应在表3中按车次分行填报物流信息。可点击"快速添加"按钮跳转到表3填写。
+                        </div>
+                        <div class="table-wrapper">
+                            <table id="goodsTable">
+                                <thead>
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>罐区名称</th>
+                                        <th>储罐编号</th>
+                                        <th>货物名称</th>
+                                        <th>入库数量</th>
+                                        <th>出库数量</th>
+                                        <th>权属类型</th>
+                                        <th>物流记录</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="goodsTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" id="goodsEmptyState" style="display: none;">
+                            <div class="empty-state-icon">📦</div>
+                            <h3>暂无货物信息</h3>
+                            <p>点击上方"添加记录"按钮开始录入</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 表3 -->
+            <div class="tab-content" id="table3">
+                <div class="card">
+                    <div class="card-header">
+                        <span>物流信息统计表</span>
+                        <button class="btn btn-primary btn-sm" onclick="addLogisticsRecord()">
+                            + 添加记录
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <!-- 表2与表3数据一致性校验 -->
+                        <div class="consistency-check" id="consistencyCheck">
+                            <div class="consistency-header">
+                                <span>📋 报送月份：</span>
+                                <select id="checkReportMonth" onchange="checkTable23Consistency()" style="margin-left: 8px; padding: 4px 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                </select>
+                            </div>
+                            <div class="consistency-body">
+                                <div class="consistency-item" id="inboundCheck">
+                                    <span class="consistency-label">入库量：</span>
+                                    <span>表2 <span class="table2-val">—</span> 吨</span>
+                                    <span>vs</span>
+                                    <span>表3 <span class="table3-val">—</span> 吨</span>
+                                    <span class="consistency-status">加载中...</span>
+                                </div>
+                                <div class="consistency-item" id="outboundCheck">
+                                    <span class="consistency-label">出库量：</span>
+                                    <span>表2 <span class="table2-val">—</span> 吨</span>
+                                    <span>vs</span>
+                                    <span>表3 <span class="table3-val">—</span> 吨</span>
+                                    <span class="consistency-status">加载中...</span>
+                                </div>
+                            </div>
+                            <div class="consistency-summary" id="consistencySummary"></div>
+                        </div>
+                        <div class="relation-tip">
+                            <strong>提示：</strong>每车次单独一行填报，不能按货物、储罐汇总多车次填报在一行内。
+                        </div>
+                        <div class="table-wrapper">
+                            <table id="logisticsTable">
+                                <thead>
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>出入库类别</th>
+                                        <th>日期</th>
+                                        <th>时间</th>
+                                        <th>货物名称</th>
+                                        <th>储罐编号</th>
+                                        <th>储罐实际使用企业名称</th>
+                                        <th>储罐实际使用企业统一社会信用代码</th>
+                                        <th>货物计量(吨)</th>
+                                        <th>运输车船信息</th>
+                                        <th>备注</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logisticsTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" id="logisticsEmptyState" style="display: none;">
+                            <div class="empty-state-icon">🚚</div>
+                            <h3>暂无物流信息</h3>
+                            <p>点击上方"添加记录"按钮开始录入</p>
+                        </div>
+                        <div class="goods-hint" style="margin-top: 16px;">
+                            <h4>运输车船信息填写说明 <span class="required">*</span></h4>
+                            <ul>
+                                <li>车辆：牵引车头车牌号，如"冀A55555"</li>
+                                <li>船舶：船舶名称及编号，备注码头名称</li>
+                                <li>铁路：填写"铁路运输"</li>
+                                <li>管道：填写"管道运输"</li>
+                                <li>货权转移：填写"货转"</li>
+                                <li>罐内倒罐：填写"倒罐"</li>
+                                <li>其他情况：在备注中说明</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 填报须知弹窗 -->
+    <div class="modal-overlay" id="disclaimerModal" style="display: flex;">
+        <div class="disclaimer-modal">
+            <div class="disclaimer-content">
+                <div class="disclaimer-title">填报责任告知</div>
+                <div class="disclaimer-body">
+                    <p>尊敬的纳税人：</p>
+                    <p>您即将开始填报仓储经营相关信息。请注意：您在本系统中填报的所有企业信息、储罐数据、货物及物流等信息，其真实性、准确性、完整性将由您单位自行负责。</p>
+                    <p>请务必仔细核对各项数据，确认无误后再行提交。系统提交的数据将作为后续管理、统计与核查的依据。</p>
+                    <p>点击"已知晓，开始填报"按钮，表示您已阅读并理解上述告知内容，并承诺对填报信息负责。</p>
+                </div>
+                <div class="disclaimer-footer">
+                    <button class="btn btn-primary" onclick="closeDisclaimer()">已知晓，开始填报</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 罐区弹窗 -->
+    <div class="modal-overlay" id="tankAreaModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="tankAreaModalTitle">添加罐区</h2>
+                <button class="modal-close" onclick="closeTankAreaModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-alert">
+                    仅包括自用、租出的储罐，不填写租入储罐情况。
+                </div>
+                <div class="form-grid">
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>罐区名称 <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="modalAreaName" placeholder="如：XXX罐区">
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>罐区地点 <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="modalAreaLocation" placeholder="如：XX省XX市XX区XX街道XX号">
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>罐区经纬度 <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="modalAreaCoords" placeholder="格式：经度,纬度，如：116.307612,40.058321">
+                        <span class="hint">使用新知卫星地图app采集，CGCS2000坐标系，小数点后保留6位</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeTankAreaModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveTankArea()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 储罐弹窗 -->
+    <div class="modal-overlay" id="tankModal">
+        <div class="modal" style="max-width: 900px;">
+            <div class="modal-header">
+                <h2 id="tankModalTitle">添加储罐</h2>
+                <button class="modal-close" onclick="closeTankModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <input type="hidden" id="modalTankAreaId">
+                    <input type="hidden" id="modalTankId">
+                    <div class="form-group">
+                        <label>对应储罐编号 <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="modalTankCode" placeholder="每个储罐编号唯一">
+                    </div>
+                    <div class="form-group">
+                        <label>储罐种类 <span class="required">*</span></label>
+                        <select class="form-control" id="modalTankType">
+                            <option value="">请选择</option>
+                            <option value="固定顶罐">固定顶罐</option>
+                            <option value="浮顶罐">浮顶罐</option>
+                            <option value="球罐">球罐</option>
+                            <option value="卧罐">卧罐</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>储罐容积(m³) <span class="required">*</span></label>
+                        <input type="number" class="form-control" id="modalTankVolume" placeholder="按立项或备案资料">
+                    </div>
+                    <div class="form-group">
+                        <label>储罐容量(吨) <span class="required">*</span></label>
+                        <input type="number" class="form-control" id="modalTankCapacity" placeholder="按立项或备案资料">
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>设计储存产品 <span class="required">*</span></label>
+                    </div>
+                    <div class="form-group">
+                        <label>产品种类 <span class="required">*</span></label>
+                        <select class="form-control" id="modalTankProductType">
+                            <option value="">请选择</option>
+                            <option value="危化品">危化品</option>
+                            <option value="非危化品">非危化品</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>产品名称 <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="modalTankProducts" placeholder="按照罐区立项或相关备案资料填报">
+                        <span class="hint">多个产品之间用","隔开</span>
+                    </div>
+                    <div class="form-group">
+                        <label>使用状态 <span class="required">*</span></label>
+                        <select class="form-control" id="modalTankStatus">
+                            <option value="">请选择</option>
+                            <option value="正常使用">正常使用</option>
+                            <option value="短期停用(<6个月)">短期停用（小于6个月）</option>
+                            <option value="长期停用(>=6个月)">长期停用（大于等于6个月）</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>权属类型 <span class="required">*</span></label>
+                        <select class="form-control" id="modalTankOwnership">
+                            <option value="">请选择</option>
+                            <option value="自用">自用</option>
+                            <option value="租出">租出</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>备注</label>
+                        <textarea class="form-control" id="modalTankRemark" placeholder="填写其他需要说明的情况，如同一储罐同一年度内权属类型既有自用又有租出的填报两行，注明自用或租赁期限"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeTankModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveTank()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 货物记录弹窗 -->
+    <div class="modal-overlay" id="goodsModal">
+        <div class="modal" style="max-width: 1000px;">
+            <div class="modal-header">
+                <h2 id="goodsModalTitle">添加货物记录</h2>
+                <button class="modal-close" onclick="closeGoodsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <input type="hidden" id="modalGoodsId">
+                    <div class="form-group">
+                        <label>罐区名称 <span class="required">*</span></label>
+                        <div id="goodsAreaInputWrapper">
+                            <input type="text" class="form-control" id="modalGoodsAreaInput" placeholder="请输入罐区名称">
+                        </div>
+                        <select class="form-control" id="modalGoodsAreaSelect" style="display:none;" onchange="updateGoodsTankOptions()">
+                            <option value="">请选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>储罐编号 <span class="required">*</span></label>
+                        <div id="goodsTankInputWrapper">
+                            <input type="text" class="form-control" id="modalGoodsTankInput" placeholder="请输入储罐编号">
+                        </div>
+                        <select class="form-control" id="modalGoodsTankSelect" style="display:none;">
+                            <option value="">请先选择罐区</option>
+                        </select>
+                        <span class="hint-error" id="tankValidateHint" style="display: none;">此储罐编号未在表1中登记</span>
+                    </div>
+                    <div class="form-group">
+                        <label>使用状态 <span class="required">*</span></label>
+                        <select class="form-control" id="modalGoodsStatus">
+                            <option value="">请选择</option>
+                            <option value="正常使用">正常使用</option>
+                            <option value="短期停用(<6个月)">短期停用（小于6个月）</option>
+                            <option value="长期停用(>=6个月)">长期停用（大于等于6个月）</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>权属类型 <span class="required">*</span></label>
+                        <select class="form-control" id="modalGoodsOwnership">
+                            <option value="">请选择</option>
+                            <option value="自用">自用</option>
+                            <option value="租出">租出</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>承租企业/个人名称</label>
+                        <input type="text" class="form-control" id="modalGoodsRenterName" placeholder="承租方名称">
+                    </div>
+                    <div class="form-group">
+                        <label>承租企业统一社会信用代码/承租个人身份证号</label>
+                        <input type="text" class="form-control" id="modalGoodsRenterCode" placeholder="统一社会信用代码或身份证号">
+                    </div>
+                    <div class="form-group">
+                        <label>承租企业省份/承租个人省份</label>
+                        <input type="text" class="form-control" id="modalGoodsRenterProvince" placeholder="如：广东省">
+                    </div>
+                    <div class="form-group">
+                        <label>租赁期限</label>
+                        <input type="text" class="form-control" id="modalGoodsLeaseTerm" placeholder="如：2025年1月1日-2026年12月31日">
+                    </div>
+                    <div class="form-group">
+                        <label>货物名称 <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="modalGoodsName" placeholder="精确到标号，如：92#汽油">
+                    </div>
+                    <div class="form-group">
+                        <label>期初库存(吨) <span class="required">*</span></label>
+                        <input type="number" class="form-control" id="modalGoodsOpening" placeholder="精确到4位小数" step="0.0001" oninput="calcEnding()">
+                    </div>
+                    <div class="form-group">
+                        <label>入库数量(吨) <span class="required">*</span></label>
+                        <input type="number" class="form-control" id="modalGoodsIn" placeholder="精确到4位小数" step="0.0001" oninput="calcEnding()">
+                    </div>
+                    <div class="form-group">
+                        <label>出库数量(吨) <span class="required">*</span></label>
+                        <input type="number" class="form-control" id="modalGoodsOut" placeholder="精确到4位小数" step="0.0001" oninput="calcEnding()">
+                    </div>
+                    <div class="form-group">
+                        <label>期末库存(吨)</label>
+                        <input type="number" class="form-control" id="modalGoodsEnding" placeholder="自动计算" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>货物执行标准 <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="modalGoodsStandard" placeholder="如：NB/SH/T 0006-2017工业白油">
+                    </div>
+                    <div class="form-group">
+                        <label>用电量(千瓦时) <span class="required">*</span></label>
+                        <input type="number" class="form-control" id="modalGoodsPower" placeholder="按罐区填报">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeGoodsModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveGoodsRecord()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 物流记录弹窗 -->
+    <div class="modal-overlay" id="logisticsModal">
+        <div class="modal" style="max-width: 900px;">
+            <div class="modal-header">
+                <h2 id="logisticsModalTitle">添加物流记录</h2>
+                <button class="modal-close" onclick="closeLogisticsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <input type="hidden" id="modalLogisticsId">
+                    <div class="form-group">
+                        <label>出入库类别 <span class="required">*</span></label>
+                        <select class="form-control" id="modalLogisticsType">
+                            <option value="">请选择</option>
+                            <option value="入库">入库</option>
+                            <option value="出库">出库</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>日期 <span class="required">*</span></label>
+                        <input type="date" class="form-control" id="modalLogisticsDate">
+                    </div>
+                    <div class="form-group">
+                        <label>时间 <span class="required">*</span></label>
+                        <input type="time" class="form-control" id="modalLogisticsTime" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>货物名称 <span class="required">*</span></label>
+                        <select class="form-control" id="modalLogisticsGoods" onchange="onLogisticsGoodsChange()">
+                            <option value="">请选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>储罐编号 <span class="required">*</span></label>
+                        <select class="form-control" id="modalLogisticsTank" onchange="checkTankOwnership()">
+                            <option value="">请先选择货物名称</option>
+                        </select>
+                        <span class="hint-error" id="logisticsTankHint" style="display: none;">此储罐编号未在表1中登记</span>
+                    </div>
+                    <div class="form-group">
+                        <label>储罐实际使用企业名称</label>
+                        <input type="text" class="form-control" id="modalLogisticsRenterName" placeholder="储罐租出时填写承租方信息">
+                    </div>
+                    <div class="form-group">
+                        <label>储罐实际使用企业统一社会信用代码</label>
+                        <input type="text" class="form-control" id="modalLogisticsRenterCode" placeholder="储罐租出时填写承租方信息">
+                    </div>
+                    <div class="form-group">
+                        <label>货物计量数据(吨) <span class="required">*</span></label>
+                        <input type="number" class="form-control" id="modalLogisticsAmount" placeholder="精确到4位小数" step="0.0001">
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>运输车船信息 <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="modalLogisticsTransport" placeholder="车牌号/船舶名称/铁路运输/管道运输/货转/倒罐">
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>备注</label>
+                        <textarea class="form-control" id="modalLogisticsRemark" placeholder="其他需要说明的情况"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeLogisticsModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveLogisticsRecord()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 证照弹窗 -->
+    <div class="modal-overlay" id="licenseModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="licenseModalTitle">添加证照</h2>
+                <button class="modal-close" onclick="closeLicenseModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <input type="hidden" id="modalLicenseId">
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>证照名称 <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="modalLicenseName" placeholder="如：危险化学品经营许可证">
+                    </div>
+                    <div class="form-group">
+                        <label>发证单位 <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="modalLicenseIssuer" placeholder="请输入发证单位">
+                    </div>
+                    <div class="form-group">
+                        <label>有效期 <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="modalLicenseExpiry" placeholder="如：2025年1月1日至2026年12月31日">
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>列明产品种类及数量 <span class="required">*</span></label>
+                        <textarea class="form-control" id="modalLicenseProducts" placeholder="请列明许可产品的名称和数量"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeLicenseModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveLicense()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导入弹窗 -->
+    <div class="modal-overlay" id="importModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>导入表1数据</h2>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <button class="btn btn-success btn-sm" onclick="downloadImportTemplate()">
+                        📥 下载模板
+                    </button>
+                    <button class="modal-close" onclick="closeImportModal()">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="import-section" id="importDropZone">
+                    <div class="import-icon">📁</div>
+                    <h3>选择文件上传</h3>
+                    <p>或拖拽Excel文件到此处</p>
+                    <input type="file" id="importFileInput" accept=".xlsx,.xls" onchange="handleFileImport(event)">
+                    <button class="btn btn-primary" onclick="document.getElementById('importFileInput').click()">
+                        选择文件
+                    </button>
+                    <p class="hint" style="margin-top: 16px;">支持 .xlsx, .xls 格式</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <input type="file" id="hiddenImportFile" accept=".xlsx,.xls" style="display: none;" onchange="handleFileImport(event)">
+
+    <script>
+        // 全局数据
+        let tankAreas = [];
+        let goodsRecords = [];
+        let logisticsRecords = [];
+        let licenses = [];
+        let editingTankAreaId = null;
+        let editingTankId = null;
+        let editingGoodsId = null;
+        let editingLogisticsId = null;
+        let editingLicenseId = null;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initTabs();
+            initTankAreaValidation();
+            initImportDropZone();
+            setDefaultPeriod();
+            renderLicenses();
+            initConsistencyCheck();
+        });
+
+        function setDefaultPeriod() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            document.getElementById('reportPeriod').value = `${year}-${month}`;
+        }
+
+        function closeDisclaimer() {
+            document.getElementById('disclaimerModal').style.display = 'none';
+        }
+
+        // 纳税人识别号验证（统一社会信用代码18位）
+        function validateTaxId() {
+            const taxIdInput = document.getElementById('taxId');
+            const value = taxIdInput.value.trim();
+
+            if (!value) {
+                taxIdInput.classList.remove('error');
+                return false;
+            }
+
+            if (value.length !== 18) {
+                taxIdInput.classList.add('error');
+                showToast('纳税人识别号必须为18位，当前长度：' + value.length + '位', 'error');
+                return false;
+            }
+
+            // 纳税人识别号格式校验（18位字母或数字）
+            const pattern = /^[0-9A-Za-z]{18}$/;
+            if (!pattern.test(value)) {
+                taxIdInput.classList.add('error');
+                showToast('纳税人识别号格式不正确，应为18位字母或数字', 'error');
+                return false;
+            }
+
+            taxIdInput.classList.remove('error');
+            return true;
+        }
+
+        // 标签页切换
+        function initTabs() {
+            const tabs = document.querySelectorAll('.nav-tab');
+            const contents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.dataset.tab;
+                    tabs.forEach(t => t.classList.remove('active'));
+                    contents.forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                    updateStepIndicator(tabId);
+                    // 切换到表2时更新按钮显示
+                    if (tabId === 'table2') {
+                        updateTable2RefreshButton();
+                    }
+                });
+            });
+        }
+
+        // 更新表2的"刷新表1数据"按钮显示状态
+        function updateTable2RefreshButton() {
+            const btnRefresh = document.getElementById('btnRefreshFromTable1');
+            if (btnRefresh) {
+                btnRefresh.style.display = tankAreas.length > 0 ? 'inline-block' : 'none';
+            }
+        }
+
+        function updateStepIndicator(tabId) {
+            const steps = ['step1', 'step2', 'step3', 'step4', 'step5'];
+            const stepMap = { 'table1': 1, 'table2': 3, 'table3': 4 };
+            const currentStep = stepMap[tabId] || 1;
+
+            steps.forEach((step, index) => {
+                const stepEl = document.getElementById(step);
+                stepEl.classList.remove('active', 'completed');
+                if (index + 1 < currentStep) {
+                    stepEl.classList.add('completed');
+                } else if (index + 1 === currentStep) {
+                    stepEl.classList.add('active');
+                }
+            });
+        }
+
+        // 证照管理
+        function addLicense() {
+            editingLicenseId = null;
+            document.getElementById('licenseModalTitle').textContent = '添加证照';
+            document.getElementById('modalLicenseId').value = '';
+            document.getElementById('modalLicenseName').value = '';
+            document.getElementById('modalLicenseIssuer').value = '';
+            document.getElementById('modalLicenseExpiry').value = '';
+            document.getElementById('modalLicenseProducts').value = '';
+            document.getElementById('licenseModal').classList.add('active');
+        }
+
+        function editLicense(id) {
+            const license = licenses.find(l => l.id === id);
+            if (!license) return;
+
+            editingLicenseId = id;
+            document.getElementById('licenseModalTitle').textContent = '编辑证照';
+            document.getElementById('modalLicenseId').value = id;
+            document.getElementById('modalLicenseName').value = license.name;
+            document.getElementById('modalLicenseIssuer').value = license.issuer;
+            document.getElementById('modalLicenseExpiry').value = license.expiry;
+            document.getElementById('modalLicenseProducts').value = license.products;
+            document.getElementById('licenseModal').classList.add('active');
+        }
+
+        function closeLicenseModal() {
+            document.getElementById('licenseModal').classList.remove('active');
+            editingLicenseId = null;
+        }
+
+        function saveLicense() {
+            const name = document.getElementById('modalLicenseName').value.trim();
+            const issuer = document.getElementById('modalLicenseIssuer').value.trim();
+            const expiry = document.getElementById('modalLicenseExpiry').value.trim();
+            const products = document.getElementById('modalLicenseProducts').value.trim();
+
+            if (!name) { showToast('请输入证照名称', 'error'); return; }
+            if (!issuer) { showToast('请输入发证单位', 'error'); return; }
+            if (!expiry) { showToast('请输入有效期', 'error'); return; }
+            if (!products) { showToast('请输入列明产品种类及数量', 'error'); return; }
+
+            const licenseData = {
+                id: editingLicenseId || Date.now(),
+                name: name,
+                issuer: issuer,
+                expiry: expiry,
+                products: products
+            };
+
+            if (editingLicenseId) {
+                const index = licenses.findIndex(l => l.id === editingLicenseId);
+                if (index !== -1) { licenses[index] = licenseData; }
+                showToast('证照已更新', 'success');
+            } else {
+                licenses.push(licenseData);
+                showToast('证照已添加', 'success');
+            }
+
+            closeLicenseModal();
+            renderLicenses();
+        }
+
+        function deleteLicense(id) {
+            if (!confirm('确定要删除此证照吗？')) return;
+            licenses = licenses.filter(l => l.id !== id);
+            renderLicenses();
+            showToast('证照已删除', 'success');
+        }
+
+        function renderLicenses() {
+            const container = document.getElementById('licenseList');
+
+            if (licenses.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">暂无证照信息，点击上方"添加证照"按钮开始录入</p>';
+                return;
+            }
+
+            let html = '';
+            licenses.forEach(license => {
+                html += `
+                    <div class="license-card">
+                        <div class="license-card-header">
+                            <span class="license-card-title">${license.name}</span>
+                            <div class="actions">
+                                <button class="btn btn-secondary btn-sm" onclick="editLicense(${license.id})">编辑</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteLicense(${license.id})">删除</button>
+                            </div>
+                        </div>
+                        <div class="license-grid">
+                            <div class="form-group">
+                                <label>发证单位</label>
+                                <input type="text" class="form-control" value="${license.issuer}" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>有效期</label>
+                                <input type="text" class="form-control" value="${license.expiry}" readonly>
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label>列明产品种类及数量</label>
+                                <textarea class="form-control" readonly>${license.products}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // 罐区管理
+        function addTankArea() {
+            editingTankAreaId = null;
+            document.getElementById('tankAreaModalTitle').textContent = '添加罐区';
+            document.getElementById('modalAreaName').value = '';
+            document.getElementById('modalAreaLocation').value = '';
+            document.getElementById('modalAreaCoords').value = '';
+            document.getElementById('tankAreaModal').classList.add('active');
+        }
+
+        function editTankArea(id) {
+            const area = tankAreas.find(a => a.id === id);
+            if (!area) return;
+            editingTankAreaId = id;
+            document.getElementById('tankAreaModalTitle').textContent = '编辑罐区';
+            document.getElementById('modalAreaName').value = area.name;
+            document.getElementById('modalAreaLocation').value = area.location;
+            document.getElementById('modalAreaCoords').value = area.coords;
+            document.getElementById('tankAreaModal').classList.add('active');
+        }
+
+        function closeTankAreaModal() {
+            document.getElementById('tankAreaModal').classList.remove('active');
+            editingTankAreaId = null;
+        }
+
+        function saveTankArea() {
+            const name = document.getElementById('modalAreaName').value.trim();
+            const location = document.getElementById('modalAreaLocation').value.trim();
+            const coords = document.getElementById('modalAreaCoords').value.trim();
+
+            if (!name) { showToast('请输入罐区名称', 'error'); return; }
+            if (!location) { showToast('请输入罐区地点', 'error'); return; }
+            if (!coords) { showToast('请输入罐区经纬度', 'error'); return; }
+            if (!validateCoords(coords)) { showToast('经纬度格式错误，示例：116.307612,40.058321', 'error'); return; }
+
+            if (editingTankAreaId) {
+                const area = tankAreas.find(a => a.id === editingTankAreaId);
+                if (area) {
+                    area.name = name;
+                    area.location = location;
+                    area.coords = coords;
+                }
+                showToast('罐区已更新', 'success');
+            } else {
+                tankAreas.push({
+                    id: Date.now(),
+                    name: name,
+                    location: location,
+                    coords: coords,
+                    tanks: []
+                });
+                showToast('罐区已添加', 'success');
+            }
+
+            closeTankAreaModal();
+            renderTankAreas();
+            updateGoodsTankOptions();
+            updateLogisticsTankOptions();
+            updateTable2RefreshButton();
+        }
+
+        function deleteTankArea(id) {
+            if (!confirm('确定要删除此罐区吗？将同时删除该罐区下的所有储罐。')) return;
+            tankAreas = tankAreas.filter(a => a.id !== id);
+            renderTankAreas();
+            updateGoodsTankOptions();
+            updateLogisticsTankOptions();
+            updateTable2RefreshButton();
+            showToast('罐区已删除', 'success');
+        }
+
+        function renderTankAreas() {
+            const container = document.getElementById('tankAreasList');
+
+            if (tankAreas.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🏭</div>
+                        <h3>暂无罐区信息</h3>
+                        <p>点击上方"添加罐区"按钮开始录入</p>
+                    </div>
+                `;
+                updateStats();
+                return;
+            }
+
+            let html = '';
+            tankAreas.forEach((area, areaIndex) => {
+                html += `
+                    <div class="tank-area">
+                        <div class="tank-area-header">
+                            <h3>罐区 ${areaIndex + 1}：${area.name}</h3>
+                            <div class="actions">
+                                <button class="btn btn-secondary btn-sm" onclick="editTankArea(${area.id})">编辑</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteTankArea(${area.id})">删除</button>
+                                <button class="btn btn-success btn-sm" onclick="addTank(${area.id})">+ 添加储罐</button>
+                            </div>
+                        </div>
+                        <div class="tank-area-body">
+                            <div class="form-grid" style="margin-bottom: 16px;">
+                                <div class="form-group">
+                                    <label>罐区地点</label>
+                                    <input type="text" class="form-control" value="${area.location}" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label>经纬度</label>
+                                    <input type="text" class="form-control" value="${area.coords}" readonly>
+                                </div>
+                            </div>
+                            ${area.tanks.length === 0 ? `
+                                <div class="empty-state" style="padding: 30px;">
+                                    <p>暂无储罐信息，点击上方"添加储罐"开始录入</p>
+                                </div>
+                            ` : `
+                                <div class="table-wrapper">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>序号</th>
+                                                <th>储罐编号</th>
+                                                <th>储罐种类</th>
+                                                <th>容积(m³)</th>
+                                                <th>容量(吨)</th>
+                                                <th>产品种类</th>
+                                                <th>产品名称</th>
+                                                <th>使用状态</th>
+                                                <th>权属类型</th>
+                                                <th>备注</th>
+                                                <th>操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${area.tanks.map((tank, index) => `
+                                                <tr>
+                                                    <td>${index + 1}</td>
+                                                    <td>${tank.code}</td>
+                                                    <td>${tank.type}</td>
+                                                    <td>${tank.volume}</td>
+                                                    <td>${tank.capacity}</td>
+                                                    <td>${tank.productType || '-'}</td>
+                                                    <td>${tank.products}</td>
+                                                    <td>${tank.status}</td>
+                                                    <td>${tank.ownership}</td>
+                                                    <td>${tank.remark || '-'}</td>
+                                                    <td>
+                                                        <div class="actions">
+                                                            <button class="btn btn-secondary btn-sm" onclick="editTank(${area.id}, ${tank.id})">编辑</button>
+                                                            <button class="btn btn-danger btn-sm" onclick="deleteTank(${area.id}, ${tank.id})">删除</button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            updateStats();
+        }
+
+        // 储罐管理
+        function addTank(areaId) {
+            editingTankId = null;
+            document.getElementById('tankModalTitle').textContent = '添加储罐';
+            document.getElementById('modalTankAreaId').value = areaId;
+            document.getElementById('modalTankId').value = '';
+            document.getElementById('modalTankCode').value = '';
+            document.getElementById('modalTankType').value = '';
+            document.getElementById('modalTankVolume').value = '';
+            document.getElementById('modalTankCapacity').value = '';
+            document.getElementById('modalTankProductType').value = '';
+            document.getElementById('modalTankProducts').value = '';
+            document.getElementById('modalTankStatus').value = '';
+            document.getElementById('modalTankOwnership').value = '';
+            document.getElementById('modalTankRemark').value = '';
+            document.getElementById('tankModal').classList.add('active');
+        }
+
+        function editTank(areaId, tankId) {
+            const area = tankAreas.find(a => a.id === areaId);
+            if (!area) return;
+            const tank = area.tanks.find(t => t.id === tankId);
+            if (!tank) return;
+
+            editingTankId = tankId;
+            document.getElementById('tankModalTitle').textContent = '编辑储罐';
+            document.getElementById('modalTankAreaId').value = areaId;
+            document.getElementById('modalTankId').value = tankId;
+            document.getElementById('modalTankCode').value = tank.code;
+            document.getElementById('modalTankType').value = tank.type;
+            document.getElementById('modalTankVolume').value = tank.volume;
+            document.getElementById('modalTankCapacity').value = tank.capacity;
+            document.getElementById('modalTankProductType').value = tank.productType || '';
+            document.getElementById('modalTankProducts').value = tank.products;
+            document.getElementById('modalTankStatus').value = tank.status;
+            document.getElementById('modalTankOwnership').value = tank.ownership;
+            document.getElementById('modalTankRemark').value = tank.remark || '';
+            document.getElementById('tankModal').classList.add('active');
+        }
+
+        function closeTankModal() {
+            document.getElementById('tankModal').classList.remove('active');
+            editingTankId = null;
+        }
+
+        function saveTank() {
+            const areaId = parseInt(document.getElementById('modalTankAreaId').value);
+            const tankId = document.getElementById('modalTankId').value;
+            const code = document.getElementById('modalTankCode').value.trim();
+            const type = document.getElementById('modalTankType').value;
+            const volume = document.getElementById('modalTankVolume').value;
+            const capacity = document.getElementById('modalTankCapacity').value;
+            const productType = document.getElementById('modalTankProductType').value;
+            const products = document.getElementById('modalTankProducts').value.trim();
+            const status = document.getElementById('modalTankStatus').value;
+            const ownership = document.getElementById('modalTankOwnership').value;
+            const remark = document.getElementById('modalTankRemark').value.trim();
+
+            if (!code) { showToast('请输入储罐编号', 'error'); return; }
+            if (!type) { showToast('请选择储罐种类', 'error'); return; }
+            if (!volume) { showToast('请输入储罐容积', 'error'); return; }
+            if (!capacity) { showToast('请输入储罐容量', 'error'); return; }
+            if (!productType) { showToast('请选择产品种类', 'error'); return; }
+            if (!products) { showToast('请输入产品名称', 'error'); return; }
+            if (!status) { showToast('请选择使用状态', 'error'); return; }
+            if (!ownership) { showToast('请选择权属类型', 'error'); return; }
+
+            const allTankCodes = getAllTankCodes();
+            if (tankId) {
+                const idx = allTankCodes.findIndex(c => c.code === code && c.id !== parseInt(tankId));
+                if (idx !== -1) { showToast('储罐编号已存在：' + code, 'error'); return; }
+            } else {
+                if (allTankCodes.some(c => c.code === code)) { showToast('储罐编号已存在：' + code, 'error'); return; }
+            }
+
+            const area = tankAreas.find(a => a.id === areaId);
+            if (!area) { showToast('罐区不存在', 'error'); return; }
+
+            const tankData = {
+                id: tankId ? parseInt(tankId) : Date.now(),
+                code: code,
+                type: type,
+                volume: volume,
+                capacity: capacity,
+                productType: productType,
+                products: products,
+                status: status,
+                ownership: ownership,
+                remark: remark
+            };
+
+            if (tankId) {
+                const tankIndex = area.tanks.findIndex(t => t.id === parseInt(tankId));
+                if (tankIndex !== -1) { area.tanks[tankIndex] = tankData; }
+                showToast('储罐已更新', 'success');
+            } else {
+                area.tanks.push(tankData);
+                showToast('储罐已添加', 'success');
+            }
+
+            closeTankModal();
+            renderTankAreas();
+            updateGoodsTankOptions();
+            updateLogisticsTankOptions();
+            updateTable2RefreshButton();
+        }
+
+        function deleteTank(areaId, tankId) {
+            if (!confirm('确定要删除此储罐吗？')) return;
+            const area = tankAreas.find(a => a.id === areaId);
+            if (!area) return;
+            area.tanks = area.tanks.filter(t => t.id !== tankId);
+            renderTankAreas();
+            showToast('储罐已删除', 'success');
+        }
+
+        function updateStats() {
+            let totalAreas = tankAreas.length;
+            let totalTanks = 0;
+            let totalVolume = 0;
+            let totalCapacity = 0;
+
+            tankAreas.forEach(area => {
+                totalTanks += area.tanks.length;
+                area.tanks.forEach(tank => {
+                    totalVolume += parseFloat(tank.volume) || 0;
+                    totalCapacity += parseFloat(tank.capacity) || 0;
+                });
+            });
+
+            document.getElementById('totalAreas').textContent = totalAreas;
+            document.getElementById('totalTanks').textContent = totalTanks;
+            document.getElementById('totalVolume').textContent = totalVolume.toFixed(2);
+            document.getElementById('totalCapacity').textContent = totalCapacity.toFixed(2);
+        }
+
+        // 货物记录管理
+        function addGoodsRecord() {
+            editingGoodsId = null;
+            document.getElementById('goodsModalTitle').textContent = '添加货物记录';
+            document.getElementById('modalGoodsId').value = '';
+            document.getElementById('modalGoodsStatus').value = '';
+            document.getElementById('modalGoodsOwnership').value = '';
+            document.getElementById('modalGoodsRenterName').value = '';
+            document.getElementById('modalGoodsRenterCode').value = '';
+            document.getElementById('modalGoodsRenterProvince').value = '';
+            document.getElementById('modalGoodsLeaseTerm').value = '';
+            document.getElementById('modalGoodsName').value = '';
+            document.getElementById('modalGoodsOpening').value = '';
+            document.getElementById('modalGoodsIn').value = '';
+            document.getElementById('modalGoodsOut').value = '';
+            document.getElementById('modalGoodsEnding').value = '';
+            document.getElementById('modalGoodsStandard').value = '';
+            document.getElementById('modalGoodsPower').value = '';
+            toggleRenterFields('goods', false);
+
+            // 根据表1是否有数据决定使用输入框还是下拉框
+            if (tankAreas.length > 0) {
+                // 使用下拉框
+                document.getElementById('goodsAreaInputWrapper').style.display = 'none';
+                document.getElementById('modalGoodsAreaSelect').style.display = 'block';
+                document.getElementById('goodsTankInputWrapper').style.display = 'none';
+                document.getElementById('modalGoodsTankSelect').style.display = 'block';
+                updateGoodsAreaOptions();
+            } else {
+                // 使用输入框
+                document.getElementById('goodsAreaInputWrapper').style.display = 'block';
+                document.getElementById('modalGoodsAreaSelect').style.display = 'none';
+                document.getElementById('goodsTankInputWrapper').style.display = 'block';
+                document.getElementById('modalGoodsTankSelect').style.display = 'none';
+                document.getElementById('modalGoodsAreaInput').value = '';
+                document.getElementById('modalGoodsTankInput').value = '';
+            }
+
+            document.getElementById('goodsModal').classList.add('active');
+        }
+
+        function editGoodsRecord(id) {
+            const record = goodsRecords.find(r => r.id === id);
+            if (!record) return;
+
+            editingGoodsId = id;
+            document.getElementById('goodsModalTitle').textContent = '编辑货物记录';
+            document.getElementById('modalGoodsId').value = id;
+
+            document.getElementById('modalGoodsStatus').value = record.status;
+            document.getElementById('modalGoodsOwnership').value = record.ownership;
+            document.getElementById('modalGoodsRenterName').value = record.renterName || '';
+            document.getElementById('modalGoodsRenterCode').value = record.renterCode || '';
+            document.getElementById('modalGoodsRenterProvince').value = record.renterProvince || '';
+            document.getElementById('modalGoodsLeaseTerm').value = record.leaseTerm || '';
+            document.getElementById('modalGoodsName').value = record.goodsName;
+            document.getElementById('modalGoodsOpening').value = record.opening || '';
+            document.getElementById('modalGoodsIn').value = record.inbound || '';
+            document.getElementById('modalGoodsOut').value = record.outbound || '';
+            document.getElementById('modalGoodsEnding').value = record.ending || '';
+            document.getElementById('modalGoodsStandard').value = record.standard || '';
+            document.getElementById('modalGoodsPower').value = record.power || '';
+
+            toggleRenterFields('goods', record.ownership === '租出');
+
+            // 根据表1是否有数据决定使用输入框还是下拉框
+            if (tankAreas.length > 0) {
+                document.getElementById('goodsAreaInputWrapper').style.display = 'none';
+                document.getElementById('modalGoodsAreaSelect').style.display = 'block';
+                document.getElementById('goodsTankInputWrapper').style.display = 'none';
+                document.getElementById('modalGoodsTankSelect').style.display = 'block';
+                updateGoodsAreaOptions();
+                setTimeout(() => {
+                    document.getElementById('modalGoodsAreaSelect').value = record.areaId || '';
+                    updateGoodsTankOptions();
+                    setTimeout(() => {
+                        document.getElementById('modalGoodsTankSelect').value = record.tankCode;
+                    }, 30);
+                }, 30);
+            } else {
+                document.getElementById('goodsAreaInputWrapper').style.display = 'block';
+                document.getElementById('modalGoodsAreaSelect').style.display = 'none';
+                document.getElementById('goodsTankInputWrapper').style.display = 'block';
+                document.getElementById('modalGoodsTankSelect').style.display = 'none';
+                document.getElementById('modalGoodsAreaInput').value = record.areaName || '';
+                document.getElementById('modalGoodsTankInput').value = record.tankCode || '';
+            }
+
+            document.getElementById('goodsModal').classList.add('active');
+        }
+
+        function closeGoodsModal() {
+            document.getElementById('goodsModal').classList.remove('active');
+            editingGoodsId = null;
+        }
+
+        function updateGoodsAreaOptions() {
+            const areaSelect = document.getElementById('modalGoodsAreaSelect');
+            areaSelect.innerHTML = '<option value="">请选择</option>';
+            tankAreas.forEach(area => {
+                const option = document.createElement('option');
+                option.value = area.id;
+                option.textContent = area.name;
+                areaSelect.appendChild(option);
+            });
+        }
+
+        function updateGoodsTankOptions() {
+            const areaSelect = document.getElementById('modalGoodsAreaSelect');
+            const tankSelect = document.getElementById('modalGoodsTankSelect');
+            const selectedAreaId = areaSelect.value;
+
+            tankSelect.innerHTML = '<option value="">请选择</option>';
+
+            if (!selectedAreaId) {
+                tankSelect.innerHTML = '<option value="">请先选择罐区</option>';
+                return;
+            }
+
+            const area = tankAreas.find(a => a.id === parseInt(selectedAreaId));
+            if (!area || area.tanks.length === 0) {
+                tankSelect.innerHTML = '<option value="">该罐区暂无储罐</option>';
+                return;
+            }
+
+            area.tanks.forEach(tank => {
+                const option = document.createElement('option');
+                option.value = tank.code;
+                option.textContent = `${tank.code} (${tank.type})`;
+                tankSelect.appendChild(option);
+            });
+        }
+
+        function toggleRenterFields(type, show) {
+            const fields = document.querySelectorAll(`.renter-field-${type}`);
+            fields.forEach(field => { field.style.display = show ? 'block' : 'none'; });
+        }
+
+        function calcEnding() {
+            const opening = parseFloat(document.getElementById('modalGoodsOpening').value) || 0;
+            const goodsIn = parseFloat(document.getElementById('modalGoodsIn').value) || 0;
+            const goodsOut = parseFloat(document.getElementById('modalGoodsOut').value) || 0;
+            const ending = opening + goodsIn - goodsOut;
+            document.getElementById('modalGoodsEnding').value = ending.toFixed(4);
+        }
+
+        function saveGoodsRecord() {
+            // 根据是否有表1数据决定获取罐区/储罐的方式
+            let areaId, areaName, tankCode;
+            if (tankAreas.length > 0) {
+                areaId = document.getElementById('modalGoodsAreaSelect').value;
+                tankCode = document.getElementById('modalGoodsTankSelect').value;
+                const area = tankAreas.find(a => a.id === parseInt(areaId));
+                areaName = area ? area.name : '';
+            } else {
+                areaId = 0;
+                areaName = document.getElementById('modalGoodsAreaInput').value.trim();
+                tankCode = document.getElementById('modalGoodsTankInput').value.trim();
+            }
+
+            const status = document.getElementById('modalGoodsStatus').value;
+            const ownership = document.getElementById('modalGoodsOwnership').value;
+            const renterName = document.getElementById('modalGoodsRenterName').value.trim();
+            const renterCode = document.getElementById('modalGoodsRenterCode').value.trim();
+            const renterProvince = document.getElementById('modalGoodsRenterProvince').value.trim();
+            const leaseTerm = document.getElementById('modalGoodsLeaseTerm').value.trim();
+            const goodsName = document.getElementById('modalGoodsName').value.trim();
+            const opening = document.getElementById('modalGoodsOpening').value;
+            const goodsIn = document.getElementById('modalGoodsIn').value;
+            const goodsOut = document.getElementById('modalGoodsOut').value;
+            const ending = document.getElementById('modalGoodsEnding').value;
+            const standard = document.getElementById('modalGoodsStandard').value.trim();
+            const power = document.getElementById('modalGoodsPower').value;
+            const reportPeriod = document.getElementById('reportPeriod').value;
+
+            if (!areaName) { showToast('请填写罐区名称', 'error'); return; }
+            if (!tankCode) { showToast('请填写储罐编号', 'error'); return; }
+            if (!status) { showToast('请选择使用状态', 'error'); return; }
+            if (!ownership) { showToast('请选择权属类型', 'error'); return; }
+            if (ownership === '租出') {
+                if (!renterName) { showToast('请填写承租企业/个人名称', 'error'); return; }
+                if (!renterCode) { showToast('请填写承租企业统一社会信用代码/承租个人身份证号', 'error'); return; }
+                if (!renterProvince) { showToast('请填写承租企业省份/承租个人省份', 'error'); return; }
+                if (!leaseTerm) { showToast('请填写租赁期限', 'error'); return; }
+            }
+            if (!goodsName) { showToast('请输入货物名称', 'error'); return; }
+
+            // 检查同一罐区是否有不同的用电量（使用areaName比较，因为没有表1时areaId为0）
+            const existingRecords = goodsRecords.filter(r => r.areaName === areaName && r.id !== editingGoodsId);
+            if (existingRecords.length > 0 && power) {
+                const firstPower = existingRecords[0].power;
+                if (firstPower && power !== firstPower) {
+                    showToast(`同一罐区 "${areaName}" 的用电量必须相同，当前罐区已有用电量：${firstPower}，请修改为一致的值`, 'error');
+                    return;
+                }
+            }
+
+            const recordData = {
+                id: editingGoodsId || Date.now(),
+                areaId: tankAreas.length > 0 ? parseInt(areaId) : 0,
+                areaName: areaName,
+                tankCode: tankCode,
+                status: status,
+                ownership: ownership,
+                renterName: renterName,
+                renterCode: renterCode,
+                renterProvince: renterProvince,
+                leaseTerm: leaseTerm,
+                goodsName: goodsName,
+                opening: opening,
+                inbound: goodsIn,
+                outbound: goodsOut,
+                ending: ending,
+                standard: standard,
+                power: power,
+                reportMonth: reportPeriod
+            };
+
+            if (editingGoodsId) {
+                const index = goodsRecords.findIndex(r => r.id === editingGoodsId);
+                if (index !== -1) { goodsRecords[index] = recordData; }
+                showToast('货物记录已更新', 'success');
+            } else {
+                goodsRecords.push(recordData);
+                showToast('货物记录已添加', 'success');
+            }
+
+            closeGoodsModal();
+            renderGoodsRecords();
+            checkTable23Consistency();
+        }
+
+        function deleteGoodsRecord(id) {
+            if (!confirm('确定要删除此记录吗？')) return;
+            goodsRecords = goodsRecords.filter(r => r.id !== id);
+            renderGoodsRecords();
+            checkTable23Consistency();
+            showToast('记录已删除', 'success');
+        }
+
+        // 提示用户去表3记录物流信息
+        function showLogisticsTip(recordData) {
+            const inAmount = parseFloat(recordData.goodsIn) || 0;
+            const outAmount = parseFloat(recordData.goodsOut) || 0;
+
+            let message = `该储罐存在出入库记录：`;
+            if (inAmount > 0) message += `\n入库数量：${inAmount} 吨`;
+            if (outAmount > 0) message += `\n出库数量：${outAmount} 吨`;
+            message += `\n\n点击"确定"将跳转到表3填写物流信息`;
+
+            if (confirm(message)) {
+                quickAddLogistics(recordData.id || recordData.goodsId);
+            }
+        }
+
+        // 快速添加物流记录（从表2跳转）
+        function quickAddLogistics(goodsRecordId) {
+            const record = goodsRecords.find(r => r.id === goodsRecordId);
+            if (!record) return;
+
+            // 切换到表3
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelector('[data-tab="table3"]').classList.add('active');
+            document.getElementById('table3').classList.add('active');
+
+            // 打开添加弹窗并预填数据
+            addLogisticsRecordWithPreData(record);
+        }
+
+        // 预填数据打开物流记录弹窗
+        function addLogisticsRecordWithPreData(record) {
+            editingLogisticsId = null;
+            document.getElementById('logisticsModalTitle').textContent = '添加物流记录（来自表2）';
+            document.getElementById('modalLogisticsId').value = '';
+            document.getElementById('modalLogisticsType').value = '';
+            document.getElementById('modalLogisticsDate').value = '';
+            document.getElementById('modalLogisticsTime').value = '';
+            document.getElementById('modalLogisticsRenterName').value = record.renterName || '';
+            document.getElementById('modalLogisticsRenterCode').value = record.renterCode || '';
+            document.getElementById('modalLogisticsAmount').value = '';
+            document.getElementById('modalLogisticsTransport').value = '';
+            document.getElementById('modalLogisticsRemark').value = '';
+            document.getElementById('modalLogisticsRemark').placeholder = `该记录来自表2 "${record.areaName} - ${record.tankCode}"，请按车次填写`;
+
+            // 更新货物选项并选中，然后更新储罐选项
+            updateLogisticsGoodsOptions();
+            setTimeout(() => {
+                // 找到匹配的货物选项并选中
+                const goodsSelect = document.getElementById('modalLogisticsGoods');
+                const key = `${record.goodsName}||${record.tankCode}||${record.areaName}`;
+                for (let i = 0; i < goodsSelect.options.length; i++) {
+                    if (goodsSelect.options[i].value === key) {
+                        goodsSelect.selectedIndex = i;
+                        break;
+                    }
+                }
+                // 更新储罐选项
+                onLogisticsGoodsChange();
+                // 选中对应的储罐
+                document.getElementById('modalLogisticsTank').value = record.tankCode || '';
+            }, 50);
+
+            document.getElementById('logisticsModal').classList.add('active');
+        }
+
+        // 刷新表1数据：从表1导入罐区、储罐、货物名称到表2
+        function refreshFromTable1() {
+            if (tankAreas.length === 0) {
+                showToast('表1暂无数据', 'warning');
+                return;
+            }
+
+            let newCount = 0;
+            let updateCount = 0;
+            tankAreas.forEach(area => {
+                area.tanks.forEach(tank => {
+                    // 检查是否已存在相同的罐区+储罐记录
+                    const existingIndex = goodsRecords.findIndex(r => 
+                        r.areaId === area.id && r.tankCode === tank.code
+                    );
+                    
+                    if (existingIndex === -1) {
+                        // 不存在，新增记录
+                        goodsRecords.push({
+                            id: Date.now() + newCount,
+                            areaId: area.id,
+                            areaName: area.name,
+                            tankCode: tank.code,
+                            status: tank.status || '',
+                            ownership: tank.ownership || '',
+                            renterName: '',
+                            renterCode: '',
+                            renterProvince: '',
+                            leaseTerm: '',
+                            goodsName: tank.products || '',
+                            opening: '',
+                            inbound: '',
+                            outbound: '',
+                            ending: '',
+                            standard: '',
+                            power: '',
+                            reportMonth: document.getElementById('reportPeriod').value
+                        });
+                        newCount++;
+                    } else {
+                        // 已存在，更新产品名称、使用状态、权属类型
+                        const needsUpdate = 
+                            goodsRecords[existingIndex].goodsName !== (tank.products || '') ||
+                            goodsRecords[existingIndex].status !== (tank.status || '') ||
+                            goodsRecords[existingIndex].ownership !== (tank.ownership || '');
+                        
+                        if (needsUpdate) {
+                            goodsRecords[existingIndex].goodsName = tank.products || '';
+                            goodsRecords[existingIndex].status = tank.status || '';
+                            goodsRecords[existingIndex].ownership = tank.ownership || '';
+                            updateCount++;
+                        }
+                    }
+                });
+            });
+
+            if (newCount > 0 || updateCount > 0) {
+                renderGoodsRecords();
+                saveToLocalStorage();
+                let msg = '';
+                if (newCount > 0) msg += `新增 ${newCount} 条记录`;
+                if (updateCount > 0) msg += `${msg ? '，' : ''}更新 ${updateCount} 条记录`;
+                showToast(`已从表1同步：${msg}`, 'success');
+            } else {
+                showToast('表2数据与表1一致，无需刷新', 'info');
+            }
+        }
+
+        function renderGoodsRecords() {
+            const tbody = document.getElementById('goodsTableBody');
+            const emptyState = document.getElementById('goodsEmptyState');
+            const table = document.getElementById('goodsTable');
+
+            document.getElementById('table2Count').textContent = goodsRecords.length;
+
+            // 根据表1是否有数据显示/隐藏"刷新表1数据"按钮
+            const btnRefresh = document.getElementById('btnRefreshFromTable1');
+            btnRefresh.style.display = tankAreas.length > 0 ? 'inline-block' : 'none';
+
+            if (goodsRecords.length === 0) {
+                table.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            table.style.display = 'table';
+            emptyState.style.display = 'none';
+
+            tbody.innerHTML = goodsRecords.map((record, index) => {
+                const hasInOut = (parseFloat(record.inbound) || 0) > 0 || (parseFloat(record.outbound) || 0) > 0;
+                const logisticsCount = logisticsRecords.filter(l => 
+                    l.tankCode === record.tankCode && l.goodsName === record.goodsName
+                ).length;
+                const inOutInfo = [];
+                if (parseFloat(record.inbound) > 0) inOutInfo.push(`入库${record.inbound}吨`);
+                if (parseFloat(record.outbound) > 0) inOutInfo.push(`出库${record.outbound}吨`);
+                
+                return `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${record.areaName}</td>
+                    <td>${record.tankCode}</td>
+                    <td>${record.goodsName}</td>
+                    <td>${record.inbound || '0'}</td>
+                    <td>${record.outbound || '0'}</td>
+                    <td>${record.ownership}</td>
+                    <td>
+                        ${hasInOut ? `
+                            <span style="color: ${logisticsCount > 0 ? '#2ed573' : '#ff4757'};">
+                                ${logisticsCount > 0 ? `已填${logisticsCount}条` : '待填写'}
+                            </span>
+                            <button class="btn btn-primary btn-sm" onclick="quickAddLogistics(${record.id})" style="margin-left: 5px;">
+                                快速添加
+                            </button>
+                        ` : '-'}
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-secondary btn-sm" onclick="editGoodsRecord(${record.id})">编辑</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteGoodsRecord(${record.id})">删除</button>
+                        </div>
+                    </td>
+                </tr>
+            `}).join('');
+        }
+
+        // 物流记录管理
+        function addLogisticsRecord() {
+            if (goodsRecords.length === 0) {
+                showToast('请先在表2中添加罐区和储罐信息', 'warning');
+                return;
+            }
+
+            editingLogisticsId = null;
+            document.getElementById('logisticsModalTitle').textContent = '添加物流记录';
+            document.getElementById('modalLogisticsId').value = '';
+            document.getElementById('modalLogisticsType').value = '';
+            document.getElementById('modalLogisticsDate').value = '';
+            document.getElementById('modalLogisticsTime').value = '';
+            document.getElementById('modalLogisticsRenterName').value = '';
+            document.getElementById('modalLogisticsRenterCode').value = '';
+            document.getElementById('modalLogisticsAmount').value = '';
+            document.getElementById('modalLogisticsTransport').value = '';
+            document.getElementById('modalLogisticsRemark').value = '';
+            updateLogisticsGoodsOptions();
+            document.getElementById('modalLogisticsTank').innerHTML = '<option value="">请先选择货物名称</option>';
+            document.getElementById('logisticsModal').classList.add('active');
+        }
+
+        function editLogisticsRecord(id) {
+            const record = logisticsRecords.find(r => r.id === id);
+            if (!record) return;
+
+            editingLogisticsId = id;
+            document.getElementById('logisticsModalTitle').textContent = '编辑物流记录';
+            document.getElementById('modalLogisticsId').value = id;
+            document.getElementById('modalLogisticsType').value = record.type;
+            document.getElementById('modalLogisticsDate').value = record.date;
+            document.getElementById('modalLogisticsTime').value = record.time;
+            document.getElementById('modalLogisticsRenterName').value = record.renterName || '';
+            document.getElementById('modalLogisticsRenterCode').value = record.renterCode || '';
+            document.getElementById('modalLogisticsAmount').value = record.amount;
+            document.getElementById('modalLogisticsTransport').value = record.transport || '';
+            document.getElementById('modalLogisticsRemark').value = record.remark || '';
+
+            // 更新货物选项并选中
+            updateLogisticsGoodsOptions();
+            setTimeout(() => {
+                // 查找匹配的货物选项
+                const goodsSelect = document.getElementById('modalLogisticsGoods');
+                const tankCode = record.tankCode;
+                // 找到包含该货物名称和储罐编号的选项
+                for (let i = 0; i < goodsSelect.options.length; i++) {
+                    const opt = goodsSelect.options[i];
+                    if (opt.dataset && opt.dataset.goodsName === record.goodsName && opt.dataset.tankCode === tankCode) {
+                        goodsSelect.selectedIndex = i;
+                        break;
+                    }
+                }
+                // 更新储罐选项
+                onLogisticsGoodsChange();
+                // 选中储罐
+                document.getElementById('modalLogisticsTank').value = record.tankCode;
+            }, 50);
+
+            document.getElementById('logisticsModal').classList.add('active');
+        }
+
+        function closeLogisticsModal() {
+            document.getElementById('logisticsModal').classList.remove('active');
+            editingLogisticsId = null;
+        }
+
+        function updateLogisticsTankOptions() {
+            const tankSelect = document.getElementById('modalLogisticsTank');
+            tankSelect.innerHTML = '<option value="">请选择</option>';
+
+            tankAreas.forEach(area => {
+                area.tanks.forEach(tank => {
+                    const option = document.createElement('option');
+                    option.value = tank.code;
+                    option.textContent = `${tank.code} (${area.name})`;
+                    tankSelect.appendChild(option);
+                });
+            });
+        }
+
+        // 更新物流记录的货物名称选项
+        function updateLogisticsGoodsOptions() {
+            const goodsSelect = document.getElementById('modalLogisticsGoods');
+            goodsSelect.innerHTML = '<option value="">请选择</option>';
+
+            // 从表2的货物记录中获取唯一的货物名称+储罐组合
+            const goodsMap = new Map();
+            goodsRecords.forEach(record => {
+                const key = `${record.goodsName}||${record.tankCode}||${record.areaName}`;
+                if (!goodsMap.has(key)) {
+                    goodsMap.set(key, {
+                        goodsName: record.goodsName,
+                        tankCode: record.tankCode,
+                        areaName: record.areaName
+                    });
+                }
+            });
+
+            goodsMap.forEach((item, key) => {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = `${item.goodsName} - ${item.tankCode} (${item.areaName})`;
+                option.dataset.goodsName = item.goodsName;
+                option.dataset.tankCode = item.tankCode;
+                option.dataset.areaName = item.areaName;
+                goodsSelect.appendChild(option);
+            });
+        }
+
+        // 货物名称选择变化时，更新储罐编号选项
+        function onLogisticsGoodsChange() {
+            const goodsSelect = document.getElementById('modalLogisticsGoods');
+            const tankSelect = document.getElementById('modalLogisticsTank');
+            const selectedOption = goodsSelect.options[goodsSelect.selectedIndex];
+
+            tankSelect.innerHTML = '<option value="">请选择</option>';
+
+            if (!selectedOption || !selectedOption.value) {
+                tankSelect.innerHTML = '<option value="">请先选择货物名称</option>';
+                return;
+            }
+
+            // 获取该货物对应的所有储罐
+            const goodsName = selectedOption.dataset.goodsName;
+            const matchingRecords = goodsRecords.filter(r => r.goodsName === goodsName);
+
+            // 去重并添加储罐选项
+            const tankSet = new Set();
+            matchingRecords.forEach(record => {
+                const key = `${record.tankCode}||${record.areaName}`;
+                if (!tankSet.has(key)) {
+                    tankSet.add(key);
+                    const option = document.createElement('option');
+                    option.value = record.tankCode;
+                    option.textContent = `${record.tankCode} (${record.areaName})`;
+                    tankSelect.appendChild(option);
+                }
+            });
+        }
+
+        function checkTankOwnership() {
+            const tankCode = document.getElementById('modalLogisticsTank').value;
+            const hint = document.getElementById('logisticsTankHint');
+
+            if (!tankCode) {
+                hint.style.display = 'none';
+                return;
+            }
+
+            const isValid = getAllTankCodes().some(c => c.code === tankCode);
+            hint.style.display = isValid ? 'none' : 'block';
+
+            // 自动填充承租方信息
+            if (isValid) {
+                for (const area of tankAreas) {
+                    const tank = area.tanks.find(t => t.code === tankCode);
+                    if (tank && tank.ownership === '租出') {
+                        // 查找对应的货物记录获取承租方信息
+                        const goodsRecord = goodsRecords.find(r => r.tankCode === tankCode && r.ownership === '租出');
+                        if (goodsRecord) {
+                            document.getElementById('modalLogisticsRenterName').value = goodsRecord.renterName || '';
+                            document.getElementById('modalLogisticsRenterCode').value = goodsRecord.renterCode || '';
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+
+        function saveLogisticsRecord() {
+            const type = document.getElementById('modalLogisticsType').value;
+            const date = document.getElementById('modalLogisticsDate').value;
+            const time = document.getElementById('modalLogisticsTime').value;
+            const goodsSelect = document.getElementById('modalLogisticsGoods');
+            const goodsName = goodsSelect.selectedIndex > 0 ? goodsSelect.options[goodsSelect.selectedIndex].dataset.goodsName : '';
+            const tankCode = document.getElementById('modalLogisticsTank').value;
+            const renterName = document.getElementById('modalLogisticsRenterName').value.trim();
+            const renterCode = document.getElementById('modalLogisticsRenterCode').value.trim();
+            const amount = document.getElementById('modalLogisticsAmount').value;
+            const transport = document.getElementById('modalLogisticsTransport').value.trim();
+            const remark = document.getElementById('modalLogisticsRemark').value.trim();
+
+            if (!type) { showToast('请选择出入库类别', 'error'); return; }
+            if (!date) { showToast('请输入日期', 'error'); return; }
+            if (!time) { showToast('请输入时间', 'error'); return; }
+            if (!goodsName) { showToast('请选择货物名称', 'error'); return; }
+            if (!tankCode) { showToast('请选择储罐编号', 'error'); return; }
+            if (!amount) { showToast('请输入货物计量数据', 'error'); return; }
+
+            const allCodes = getAllTankCodes();
+            if (!allCodes.some(c => c.code === tankCode)) {
+                showToast('此储罐编号未在表1中登记', 'error');
+                return;
+            }
+
+            const recordData = {
+                id: editingLogisticsId || Date.now(),
+                type: type,
+                date: date,
+                time: time,
+                goodsName: goodsName,
+                tankCode: tankCode,
+                renterName: renterName,
+                renterCode: renterCode,
+                amount: amount,
+                transport: transport,
+                remark: remark,
+                reportMonth: getCurrentReportMonth()
+            };
+
+            if (editingLogisticsId) {
+                const index = logisticsRecords.findIndex(r => r.id === editingLogisticsId);
+                if (index !== -1) { logisticsRecords[index] = recordData; }
+                showToast('物流记录已更新', 'success');
+            } else {
+                logisticsRecords.push(recordData);
+                showToast('物流记录已添加', 'success');
+            }
+
+            closeLogisticsModal();
+            renderLogisticsRecords();
+            renderGoodsRecords();
+            checkTable23Consistency();
+        }
+
+        function deleteLogisticsRecord(id) {
+            if (!confirm('确定要删除此记录吗？')) return;
+            logisticsRecords = logisticsRecords.filter(r => r.id !== id);
+            renderLogisticsRecords();
+            renderGoodsRecords();
+            checkTable23Consistency();
+            showToast('记录已删除', 'success');
+        }
+
+        function renderLogisticsRecords() {
+            const tbody = document.getElementById('logisticsTableBody');
+            const emptyState = document.getElementById('logisticsEmptyState');
+            const table = document.getElementById('logisticsTable');
+
+            document.getElementById('table3Count').textContent = logisticsRecords.length;
+
+            if (logisticsRecords.length === 0) {
+                table.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            table.style.display = 'table';
+            emptyState.style.display = 'none';
+
+            tbody.innerHTML = logisticsRecords.map((record, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${record.type}</td>
+                    <td>${formatDate(record.date)}</td>
+                    <td>${record.time}</td>
+                    <td>${record.goodsName}</td>
+                    <td>${record.tankCode}</td>
+                    <td>${record.renterName || '-'}</td>
+                    <td>${record.renterCode || '-'}</td>
+                    <td>${record.amount}</td>
+                    <td>${record.transport || '-'}</td>
+                    <td>${record.remark || '-'}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-secondary btn-sm" onclick="editLogisticsRecord(${record.id})">编辑</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteLogisticsRecord(${record.id})">删除</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 表2与表3数据一致性校验
+        function initConsistencyCheck() {
+            const select = document.getElementById('checkReportMonth');
+            if (!select) return;
+            
+            // 生成最近12个月的下拉选项
+            const now = new Date();
+            select.innerHTML = '';
+            for (let i = 0; i < 12; i++) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                const year = d.getFullYear();
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const value = `${year}-${month}`;
+                const label = `${year}年${d.getMonth() + 1}月`;
+                select.innerHTML += `<option value="${value}">${label}</option>`;
+            }
+            
+            checkTable23Consistency();
+        }
+
+        function checkTable23Consistency() {
+            const select = document.getElementById('checkReportMonth');
+            const reportMonth = select ? select.value : getCurrentReportMonth();
+            
+            // 计算表2的出入库总量
+            let table2In = 0, table2Out = 0;
+            goodsRecords.forEach(record => {
+                if (record.reportMonth === reportMonth) {
+                    table2In += parseFloat(record.inbound || 0);
+                    table2Out += parseFloat(record.outbound || 0);
+                }
+            });
+            
+            // 计算表3的出入库总量
+            let table3In = 0, table3Out = 0;
+            logisticsRecords.forEach(record => {
+                if (record.reportMonth === reportMonth) {
+                    if (record.type === '入库') {
+                        table3In += parseFloat(record.amount || 0);
+                    } else if (record.type === '出库') {
+                        table3Out += parseFloat(record.amount || 0);
+                    }
+                }
+            });
+            
+            // 更新显示
+            updateConsistencyDisplay('inboundCheck', table2In, table3In);
+            updateConsistencyDisplay('outboundCheck', table2Out, table3Out);
+            
+            // 更新汇总提示
+            updateConsistencySummary(table2In, table3In, table2Out, table3Out);
+        }
+
+        function updateConsistencyDisplay(elementId, table2Val, table3Val) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            
+            const table2Span = element.querySelector('.table2-val');
+            const table3Span = element.querySelector('.table3-val');
+            const statusSpan = element.querySelector('.consistency-status');
+            
+            if (table2Span) table2Span.textContent = table2Val > 0 ? table2Val.toFixed(2) : '0.00';
+            if (table3Span) table3Span.textContent = table3Val > 0 ? table3Val.toFixed(2) : '0.00';
+            
+            if (statusSpan) {
+                if (table2Val === 0 && table3Val === 0) {
+                    statusSpan.className = 'consistency-status no-record';
+                    statusSpan.textContent = '— 无记录';
+                } else if (table2Val === 0 || table3Val === 0) {
+                    if (table2Val === 0 && table3Val > 0) {
+                        statusSpan.className = 'consistency-status warning';
+                        statusSpan.textContent = '⚠ 表2无数据';
+                    } else {
+                        statusSpan.className = 'consistency-status warning';
+                        statusSpan.textContent = '⚠ 表3无数据';
+                    }
+                } else {
+                    const diff = Math.abs(table2Val - table3Val) / table2Val * 100;
+                    if (diff <= 5) {
+                        statusSpan.className = 'consistency-status matching';
+                        statusSpan.textContent = '✓ 匹配';
+                    } else if (diff <= 20) {
+                        statusSpan.className = 'consistency-status warning';
+                        statusSpan.textContent = `⚠ 差异${diff.toFixed(1)}%`;
+                    } else {
+                        statusSpan.className = 'consistency-status error';
+                        statusSpan.textContent = `✗ 差异${diff.toFixed(1)}%`;
+                    }
+                }
+            }
+        }
+
+        function updateConsistencySummary(table2In, table3In, table2Out, table3Out) {
+            const summary = document.getElementById('consistencySummary');
+            if (!summary) return;
+            
+            const hasData = (table2In > 0 || table3In > 0 || table2Out > 0 || table3Out > 0);
+            const inDiff = (table2In > 0 && table3In > 0) ? Math.abs(table2In - table3In) / table2In * 100 : null;
+            const outDiff = (table2Out > 0 && table3Out > 0) ? Math.abs(table2Out - table3Out) / table2Out * 100 : null;
+            
+            const hasWarning = (inDiff !== null && inDiff > 5) || (outDiff !== null && outDiff > 5);
+            const hasError = (inDiff !== null && inDiff > 20) || (outDiff !== null && outDiff > 20);
+            const allMatching = (inDiff === null || inDiff <= 5) && (outDiff === null || outDiff <= 5) && !hasWarning && !hasError;
+            
+            if (!hasData) {
+                summary.className = 'consistency-summary';
+                summary.textContent = '暂无数据，请先在表2和表3中录入数据。';
+            } else if (hasError) {
+                summary.className = 'consistency-summary error';
+                summary.textContent = '✗ 入库量或出库量差异超过20%，请核实后再报送！';
+            } else if (hasWarning) {
+                summary.className = 'consistency-summary warning';
+                summary.textContent = '⚠ 入库量或出库量存在轻微差异，请核实。';
+            } else {
+                summary.className = 'consistency-summary all-matching';
+                summary.textContent = '✓ 表2与表3数据一致，可以报送。';
+            }
+        }
+
+        function getCurrentReportMonth() {
+            const select = document.getElementById('reportPeriod');
+            return select ? select.value : '';
+        }
+
+        // 导入功能
+        document.getElementById('testBtn').addEventListener('click', function() {
+            document.getElementById('importModal').classList.add('active');
+        });
+        
+        function importData() {
+            alert('点击了导入数据');
+            document.getElementById('importModal').classList.add('active');
+        }
+
+        function closeImportModal() {
+            document.getElementById('importModal').classList.remove('active');
+        }
+
+        function initImportDropZone() {
+            const dropZone = document.getElementById('importDropZone');
+            if (!dropZone) return;
+
+            dropZone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+
+            dropZone.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+            });
+
+            dropZone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFileImport({ target: { files: files } });
+                }
+            });
+        }
+
+        function handleFileImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.name.match(/\.(xlsx|xls)$/i)) {
+                showToast('请选择Excel文件（.xlsx 或 .xls）', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    parseImportData(workbook);
+                    showToast('数据导入成功', 'success');
+                    closeImportModal();
+                } catch (error) {
+                    showToast('导入失败：' + error.message, 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // 下载导入模板
+        function downloadImportTemplate() {
+            const templateData = [
+                ['罐区名称', '罐区地点', '经纬度', '储罐编号', '储罐种类', '储罐容积(立方米)', '储罐容量(吨)', '产品种类', '产品名称', '使用状态', '权属类型', '备注'],
+                ['示例罐区', '广东省茂名市茂南区', '110.123456,21.654321', 'T001', '固定顶罐', '1000', '500', '危化品', '92#汽油', '正常使用', '自用', ''],
+                ['', '', '', 'T002', '浮顶罐', '800', '400', '危化品', '95#汽油', '正常使用', '自用', ''],
+            ];
+
+            const ws = XLSX.utils.aoa_to_sheet(templateData);
+            ws['!cols'] = [
+                { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 12 }, { wch: 10 },
+                { wch: 15 }, { wch: 15 }, { wch: 10 }, { wch: 15 }, { wch: 10 },
+                { wch: 10 }, { wch: 15 }
+            ];
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, '表1');
+            XLSX.writeFile(wb, '罐区储罐信息导入模板.xlsx');
+            showToast('模板已下载', 'success');
+        }
+
+        function parseImportData(workbook) {
+            const sheetNames = workbook.SheetNames;
+            
+            // 找到第一个sheet（导入模板格式）
+            if (sheetNames.length > 0) {
+                const sheetName = sheetNames[0];
+                const sheet = workbook.Sheets[sheetName];
+                const data = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+                parseSimpleTemplate(data);
+            }
+
+            renderTankAreas();
+            renderGoodsRecords();
+            renderLogisticsRecords();
+            updateTable2RefreshButton();
+        }
+
+        // 解析简单模板格式的导入数据
+        function parseSimpleTemplate(data) {
+            if (data.length < 2) {
+                showToast('导入文件数据为空', 'warning');
+                return;
+            }
+
+            // 检查表头是否符合模板格式
+            const header = data[0];
+            const expectedHeaders = ['罐区名称', '罐区地点', '经纬度', '储罐编号', '储罐种类', '储罐容积', '储罐容量', '产品种类', '产品名称', '使用状态', '权属类型', '备注'];
+            
+            // 简单检查第一列是否是"罐区名称"
+            if (!header[0] || !header[0].toString().includes('罐区')) {
+                showToast('导入文件格式不正确，请使用标准模板', 'error');
+                return;
+            }
+
+            // 验证相关变量
+            const allTankCodes = new Set();
+            const validationErrors = [];
+            let lastAreaName = ''; // 记录上一个罐区名称，用于判断是否是新罐区
+
+            // 按罐区分组
+            const areaMap = new Map();
+
+            for (let i = 1; i < data.length; i++) {
+                const row = data[i];
+                if (!row || row.length === 0) continue;
+
+                let rowErrorCount = 0;
+                const rowNum = i + 1;
+
+                // 获取各字段值
+                const areaName = row[0] ? row[0].toString().trim() : '';
+                const location = row[1] ? row[1].toString().trim() : '';
+                const coords = row[2] ? row[2].toString().trim() : '';
+                const tankCode = row[3] ? row[3].toString().trim() : '';
+                const tankType = row[4] ? row[4].toString().trim() : '';
+                const volume = row[5];
+                const capacity = row[6];
+                const productType = row[7] ? row[7].toString().trim() : '';
+                const products = row[8] ? row[8].toString().trim() : '';
+                const status = row[9] ? row[9].toString().trim() : '';
+                const ownership = row[10] ? row[10].toString().trim() : '';
+
+                // 判断是否是新罐区的第一行
+                const isFirstRowOfArea = areaName !== '';
+
+                // 储罐编号不能为空（每行都必须有）
+                if (!tankCode) {
+                    validationErrors.push(`第${rowNum}行：储罐编号不能为空`);
+                    rowErrorCount++;
+                } else {
+                    // 检查储罐编号是否重复
+                    if (allTankCodes.has(tankCode)) {
+                        validationErrors.push(`第${rowNum}行：储罐编号"${tankCode}"已存在，不能重复`);
+                        rowErrorCount++;
+                    }
+                    allTankCodes.add(tankCode);
+                }
+
+                // 新罐区第一行：必须填写罐区信息
+                if (isFirstRowOfArea) {
+                    if (!location) {
+                        validationErrors.push(`第${rowNum}行：罐区地点不能为空`);
+                        rowErrorCount++;
+                    }
+                    // 经纬度格式验证（非空时验证，必须为6位小数）
+                    if (coords) {
+                        if (!coords.includes(',')) {
+                            validationErrors.push(`第${rowNum}行：经纬度格式错误，缺少逗号分隔，应为"经度,纬度"格式，如：110.123456,21.543210`);
+                            rowErrorCount++;
+                        } else {
+                            const parts = coords.split(',');
+                            if (parts.length !== 2) {
+                                validationErrors.push(`第${rowNum}行：经纬度格式错误，应为"经度,纬度"格式，如：110.123456,21.543210`);
+                                rowErrorCount++;
+                            } else {
+                                const lon = parts[0].trim();
+                                const lat = parts[1].trim();
+                                // 检查是否为6位小数的数字格式
+                                const coordPattern = /^\d+\.\d{6}$/;
+                                if (!coordPattern.test(lon) || !coordPattern.test(lat)) {
+                                    validationErrors.push(`第${rowNum}行：经纬度小数点后必须保留6位，如：110.123456,21.543210`);
+                                    rowErrorCount++;
+                                }
+                            }
+                        }
+                    }
+                    lastAreaName = areaName;
+                }
+
+                // 储罐必填字段验证（每行都必须有）
+                if (!tankType) { validationErrors.push(`第${rowNum}行：储罐种类不能为空`); rowErrorCount++; }
+                if (!volume && volume !== 0) { validationErrors.push(`第${rowNum}行：储罐容积不能为空`); rowErrorCount++; }
+                if (!capacity && capacity !== 0) { validationErrors.push(`第${rowNum}行：储罐容量不能为空`); rowErrorCount++; }
+                if (!productType) { validationErrors.push(`第${rowNum}行：产品种类不能为空`); rowErrorCount++; }
+                if (!products) { validationErrors.push(`第${rowNum}行：产品名称不能为空`); rowErrorCount++; }
+                if (!status) { validationErrors.push(`第${rowNum}行：使用状态不能为空`); rowErrorCount++; }
+                if (!ownership) { validationErrors.push(`第${rowNum}行：权属类型不能为空`); rowErrorCount++; }
+
+                // 验证储罐容积和容量是否为有效数字
+                if (volume && isNaN(parseFloat(volume))) {
+                    validationErrors.push(`第${rowNum}行：储罐容积必须是有效数字`);
+                    rowErrorCount++;
+                }
+                if (capacity && isNaN(parseFloat(capacity))) {
+                    validationErrors.push(`第${rowNum}行：储罐容量必须是有效数字`);
+                    rowErrorCount++;
+                }
+
+                // 如果该行有错误，记录并跳过
+                if (rowErrorCount > 0) {
+                    continue;
+                }
+
+                // 创建或获取罐区
+                if (!areaMap.has(lastAreaName)) {
+                    areaMap.set(lastAreaName, {
+                        id: Date.now() + i,
+                        name: lastAreaName || '未命名罐区',
+                        location: location,
+                        coords: coords,
+                        tanks: []
+                    });
+                }
+
+                const area = areaMap.get(lastAreaName);
+                area.tanks.push({
+                    id: Date.now() + i,
+                    code: tankCode,
+                    type: tankType,
+                    volume: parseFloat(volume) || 0,
+                    capacity: parseFloat(capacity) || 0,
+                    productType: productType,
+                    products: products,
+                    status: status,
+                    ownership: ownership,
+                    remark: row[11] ? row[11].toString() : ''
+                });
+            }
+
+            // 如果有验证错误，显示错误并阻止导入
+            if (validationErrors.length > 0) {
+                const uniqueErrors = [...new Set(validationErrors)];
+                const errorMsg = uniqueErrors.slice(0, 5).join('\n');
+                const moreMsg = uniqueErrors.length > 5 ? `\n...还有${uniqueErrors.length - 5}个错误` : '';
+                showToast(`导入数据验证失败：\n${errorMsg}${moreMsg}`, 'error');
+                return;
+            }
+
+            // 转换为数组
+            tankAreas = Array.from(areaMap.values());
+            
+            // 清空表2和表3（因为表1数据变了，关联数据需要重新刷新）
+            goodsRecords = [];
+            logisticsRecords = [];
+            
+            const totalTanks = tankAreas.reduce((sum, area) => sum + area.tanks.length, 0);
+            showToast(`已导入 ${tankAreas.length} 个罐区，共 ${totalTanks} 个储罐`, 'success');
+        }
+
+        // 导出功能
+        function exportExcel() {
+            if (!validateForExport()) {
+                return;
+            }
+
+            // 获取表单值
+            const companyName = document.getElementById('companyName').value || '';
+            const taxId = document.getElementById('taxId').value || '';
+            const taxAuthority = document.getElementById('taxAuthority').value || '';
+            const taxRegDate = document.getElementById('taxRegDate').value || '';
+            
+            const wb = XLSX.utils.book_new();
+
+            const sheet1Data = generateSheet1();
+            const ws1 = XLSX.utils.aoa_to_sheet(sheet1Data);
+            // 表1合并单元格设置
+            ws1['!merges'] = [
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 15 } }, // A2:P2
+                { s: { r: 2, c: 1 }, e: { r: 2, c: 5 } }, // B3:F3
+                { s: { r: 2, c: 7 }, e: { r: 2, c: 9 } }, // H3:J3
+                { s: { r: 2, c: 13 }, e: { r: 2, c: 15 } }, // N3:P3
+                { s: { r: 3, c: 1 }, e: { r: 3, c: 5 } }, // B4:F4
+                { s: { r: 3, c: 7 }, e: { r: 3, c: 9 } }, // H4:J4
+                { s: { r: 4, c: 1 }, e: { r: 4, c: 9 } }, // B5:J5
+                { s: { r: 5, c: 7 }, e: { r: 5, c: 9 } }, // H6:J6
+                // 表头行7-8的合并
+                { s: { r: 6, c: 0 }, e: { r: 7, c: 0 } }, // A7:A8
+                { s: { r: 6, c: 1 }, e: { r: 7, c: 1 } }, // B7:B8
+                { s: { r: 6, c: 2 }, e: { r: 7, c: 4 } }, // C7:E8
+                { s: { r: 6, c: 5 }, e: { r: 7, c: 5 } }, // F7:F8
+                { s: { r: 6, c: 6 }, e: { r: 7, c: 6 } }, // G7:G8
+                { s: { r: 6, c: 7 }, e: { r: 7, c: 7 } }, // H7:H8
+                { s: { r: 6, c: 8 }, e: { r: 7, c: 8 } }, // I7:I8
+                { s: { r: 6, c: 9 }, e: { r: 7, c: 9 } }, // J7:J8
+                { s: { r: 6, c: 10 }, e: { r: 6, c: 11 } }, // K7:L7
+                { s: { r: 6, c: 12 }, e: { r: 7, c: 13 } }, // M7:N8
+                { s: { r: 6, c: 14 }, e: { r: 7, c: 14 } }, // O7:O8
+                { s: { r: 6, c: 15 }, e: { r: 7, c: 15 } }, // P7:P8
+            ];
+            ws1['!cols'] = [
+                { wch: 8 }, { wch: 15 }, { wch: 25 }, { wch: 10 }, { wch: 10 },
+                { wch: 20 }, { wch: 15 }, { wch: 25 }, { wch: 15 }, { wch: 15 },
+                { wch: 15 }, { wch: 15 }, { wch: 20 }, { wch: 15 }, { wch: 25 }, { wch: 10 }
+            ];
+            XLSX.utils.book_append_sheet(wb, ws1, '表1');
+
+            const sheet2Data = generateSheet2();
+            if (sheet2Data.length > 1) {
+                const ws2 = XLSX.utils.aoa_to_sheet(sheet2Data);
+                // 表2合并单元格设置
+                ws2['!merges'] = [
+                    { s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }, // A1:B1
+                    { s: { r: 1, c: 0 }, e: { r: 1, c: 16 } }, // A2:Q2
+                    { s: { r: 2, c: 0 }, e: { r: 2, c: 4 } }, // A3:E3 纳税人名称
+                    { s: { r: 2, c: 5 }, e: { r: 2, c: 11 } }, // F3:L3 纳税人识别号
+                    { s: { r: 2, c: 12 }, e: { r: 2, c: 16 } }, // M3:Q3 所属期
+                    { s: { r: 3, c: 0 }, e: { r: 4, c: 0 } }, // A4:A5 序号
+                    { s: { r: 3, c: 1 }, e: { r: 4, c: 1 } }, // B4:B5 罐区名称
+                    { s: { r: 3, c: 2 }, e: { r: 4, c: 2 } }, // C4:C5 对应储罐编号
+                    { s: { r: 3, c: 3 }, e: { r: 3, c: 8 } }, // D4:I4 储罐使用情况
+                    { s: { r: 3, c: 9 }, e: { r: 3, c: 14 } }, // J4:O4 存储货物情况
+                    { s: { r: 3, c: 15 }, e: { r: 4, c: 15 } }, // P4:P5
+                    { s: { r: 3, c: 16 }, e: { r: 4, c: 16 } }, // Q4:Q5
+                ];
+                ws2['!cols'] = [
+                    { wch: 8 }, { wch: 15 }, { wch: 15 }, { wch: 20 }, { wch: 12 },
+                    { wch: 20 }, { wch: 30 }, { wch: 15 }, { wch: 15 }, { wch: 15 },
+                    { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 },
+                    { wch: 25 }, { wch: 15 }
+                ];
+                XLSX.utils.book_append_sheet(wb, ws2, '表2');
+            }
+
+            const sheet3Data = generateSheet3();
+            if (sheet3Data.length > 1) {
+                const ws3 = XLSX.utils.aoa_to_sheet(sheet3Data);
+                // 表3合并单元格设置
+                ws3['!merges'] = [
+                    { s: { r: 1, c: 0 }, e: { r: 1, c: 10 } }, // A2:K2
+                    { s: { r: 2, c: 0 }, e: { r: 2, c: 5 } }, // A3:F3 纳税人名称
+                    { s: { r: 2, c: 6 }, e: { r: 2, c: 10 } }, // G3:K3 纳税人识别号
+                ];
+                ws3['!cols'] = [
+                    { wch: 8 }, { wch: 12 }, { wch: 15 }, { wch: 12 }, { wch: 20 },
+                    { wch: 15 }, { wch: 25 }, { wch: 30 }, { wch: 15 }, { wch: 20 }, { wch: 15 }
+                ];
+                XLSX.utils.book_append_sheet(wb, ws3, '表3');
+            }
+
+            const now = new Date();
+            const filename = `石化产品仓储罐区台账_${formatDateForFile(now)}.xlsx`;
+
+            XLSX.writeFile(wb, filename);
+            showToast('Excel已导出：' + filename, 'success');
+        }
+
+        function generateSheet1() {
+            const data = [];
+            
+            // 获取表单值
+            const companyName = document.getElementById('companyName').value || '';
+            const taxId = document.getElementById('taxId').value || '';
+            const taxAuthority = document.getElementById('taxAuthority').value || '';
+            const taxRegDate = document.getElementById('taxRegDate').value || '';
+            const businessScope = document.getElementById('businessScope').value || '';
+            const companyType = document.getElementById('companyType').value || '';
+            const identityType = document.getElementById('identityType').value || '';
+            const companyAddress = document.getElementById('companyAddress').value || '';
+            const contact = document.getElementById('contact').value || '';
+            const phone = document.getElementById('phone').value || '';
+            
+            // 计算罐区统计
+            const areaCount = tankAreas.length;
+            const tankCount = tankAreas.reduce((sum, area) => sum + area.tanks.length, 0);
+            const totalVolume = tankAreas.reduce((sum, area) => 
+                sum + area.tanks.reduce((s, t) => s + (parseFloat(t.volume) || 0), 0), 0);
+            const totalCapacity = tankAreas.reduce((sum, area) => 
+                sum + area.tanks.reduce((s, t) => s + (parseFloat(t.capacity) || 0), 0), 0);
+            
+            // 行1: 附表1
+            data.push(['附表1']);
+            // 行2: 基本信息采集表
+            data.push([' 基本信息采集表']);
+            
+            // 行3: 纳税人信息（合并B3:F3, H3:J3, N3:P3）
+            data.push([
+                '纳税人名称\n（盖章）', '', '', '', '', '',
+                '纳税人识别号\n（统一社会信用代码）', '', '', '',
+                '主管税务机关', '',
+                '税务登记时间', '', '', ''
+            ]);
+            
+            // 行4: 企业基本信息（合并B4:F4, H4:J4）
+            data.push([
+                '经营范围', '', '', '', '', '',
+                '企业类型\n（有下拉选项）', '', '', '',
+                '身份归类\n（有下拉选项）', '',
+                '证照名称', '发证单位', '有效期', '列明产品种类\n及数量'
+            ]);
+            
+            // 行5: 企业地址、法定代表人（合并B5:J5）
+            data.push([
+                '企业地址', '', '', '', '', '', '', '', '', '',
+                '法定代表人', '',
+                '危化品经营许可证', '', ''
+            ]);
+            
+            // 行6: 罐区统计（合并H6:J6）
+            data.push([
+                '罐区数量', '',
+                '总储罐数量', '',
+                '总容积（m³）', '',
+                '总容量（吨）', '', '', '',
+                '联系人及联系方式', '',
+                '其他证照', '', '', ''
+            ]);
+            
+            // 在data数组中设置表单值（通过索引）
+            // 行3的表单值
+            data[2][1] = companyName;  // B3
+            data[2][7] = taxId;        // H3
+            data[2][11] = taxAuthority; // L3
+            data[2][13] = taxRegDate ? formatDateForExcel(taxRegDate) : '';  // N3
+            // 行4的表单值
+            data[3][1] = businessScope;  // B4
+            data[3][7] = companyType;    // H4
+            data[3][11] = identityType; // L4 (K4是列名身份归类)
+            // 行4证照表头：M4=证照名称，N4=发证单位，O4=有效期，P4=列明产品种类
+            // 证照内容：M5-P5是第一个证照，M6-P6是第二个证照
+            if (licenses.length > 0) {
+                data[4][12] = licenses[0].name || '';     // M5
+                data[4][13] = licenses[0].issuer || '';  // N5
+                data[4][14] = licenses[0].expiry || '';  // O5
+                data[4][15] = licenses[0].products || ''; // P5
+            }
+            if (licenses.length > 1) {
+                data[5][12] = licenses[1].name || '';     // M6
+                data[5][13] = licenses[1].issuer || '';  // N6
+                data[5][14] = licenses[1].expiry || '';  // O6
+                data[5][15] = licenses[1].products || ''; // P6
+            }
+            // 行5的表单值
+            data[4][1] = companyAddress;  // B5
+            data[4][11] = contact;        // L5 (K5是列名法定代表人)
+            // 行6的数值填入：
+            // A6=罐区数量，值填B6；C6=总储罐数量，值填D6；E6=总容积，值填F6；G6=总容量，值填H6
+            // K6=联系人及联系方式，值填L6；M6=其他证照，值填N6
+            data[5][1] = areaCount;       // B6
+            data[5][3] = tankCount;      // D6
+            data[5][5] = totalVolume;    // F6
+            data[5][7] = totalCapacity;   // H6
+            data[5][11] = phone;          // L6
+            // 表头行7-8（2行）
+            data.push([
+                '序号', '罐区名称', '罐区地点\n（详细地址）', '', '',
+                '经纬度', '对应储罐编号', '储罐种类\n（固定顶罐/浮顶罐/球罐/卧罐/其他）',
+                '储罐容积（m³）', '储罐容量（吨）',
+                '设计储存产品', '',
+                '使用状态\n（正常使用/短期停用/长期停用)', '',
+                '权属类型\n(自用/租出)', '备注'
+            ]);
+            data.push([
+                '', '', '', '', '',
+                '', '', '', '', '',
+                '产品种类\n（危化品/非危化品）', '产品名称',
+                '', '', '', ''
+            ]);
+
+            // 罐区数据
+            // 列对应：A=序号, B=罐区名称, C=罐区地点, F=经纬度, G=储罐编号, H=储罐种类, I=储罐容积, J=储罐容量
+            // K=产品种类, L=产品名称, M=使用状态, O=权属类型, P=备注
+            let areaIndex = 1;
+            tankAreas.forEach(area => {
+                area.tanks.forEach((tank, tIdx) => {
+                    const row = [];
+                    if (tIdx === 0) {
+                        row.push(areaIndex);      // A
+                        row.push(area.name);      // B
+                        row.push(area.location);  // C
+                        row.push('');             // D
+                        row.push('');             // E
+                        row.push(area.coords);   // F
+                    } else {
+                        row.push('');  // A
+                        row.push('');  // B
+                        row.push('');  // C
+                        row.push('');  // D
+                        row.push('');  // E
+                        row.push('');  // F
+                    }
+                    row.push(tank.code);        // G
+                    row.push(tank.type);        // H
+                    row.push(tank.volume);       // I
+                    row.push(tank.capacity);     // J
+                    row.push(tank.productType || '');  // K (产品种类)
+                    row.push(tank.products);     // L (产品名称)
+                    row.push(tank.status);       // M (使用状态)
+                    row.push('');               // N (空白)
+                    row.push(tank.ownership);    // O (权属类型)
+                    row.push(tank.remark || ''); // P (备注)
+                    data.push(row);
+                });
+                
+                // 小计行 - 统计储罐数量、容积、容量
+                const areaVolume = area.tanks.reduce((sum, t) => sum + (parseFloat(t.volume) || 0), 0);
+                const areaCapacity = area.tanks.reduce((sum, t) => sum + (parseFloat(t.capacity) || 0), 0);
+                const subtotalRow = [
+                    '小计', '', '', '', '', '',
+                    area.tanks.length, '--', areaVolume, areaCapacity,
+                    '--', '--', '--', '',
+                    '--', '--'
+                ];
+                data.push(subtotalRow);
+                
+                areaIndex++;
+            });
+
+            // 省略号行
+            data.push(['……', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '']);
+            
+            // 合计行 - 统计总储罐数量、总容积、总容量
+            data.push([
+                '合计', '', '', '', '', '',
+                tankCount, '--', totalVolume, totalCapacity,
+                '--', '--', '--', '',
+                '--', '--'
+            ]);
+            
+            // 填表人行
+            data.push(['填表人：']);
+
+            return data;
+        }
+
+        function generateSheet2() {
+            const data = [];
+
+            // 获取表单值
+            const companyName = document.getElementById('companyName').value || '';
+            const taxId = document.getElementById('taxId').value || '';
+
+            // 行1: 附表2
+            data.push(['附表2']);
+            // 行2: 标题（合并A2:Q2）
+            data.push(['石化产品仓储罐区货物信息统计表']);
+            // 行3: 纳税人信息（合并A3:E3, F3:L3, M3:Q3）
+            data.push([
+                '纳税人名称（盖章）：', '', '', '', '',
+                '纳税人识别号（统一社会信用代码）：', '', '', '', '', '',
+                '', '所属期：xxxx年xx月', '', '', ''
+            ]);
+            // 获取报送月份（如果有数据的话）
+            const reportMonths = [...new Set(goodsRecords.filter(r => r.reportMonth).map(r => r.reportMonth))];
+            const reportMonthStr = reportMonths.length > 0 
+                ? reportMonths.map(m => m.replace('-', '年') + '月').join('、') 
+                : 'xxxx年xx月';
+            
+            // 填入纳税人信息
+            data[2][0] = '纳税人名称（盖章）：' + companyName;
+            data[2][5] = '纳税人识别号（统一社会信用代码）：' + taxId;
+            data[2][12] = '所属期：' + reportMonthStr;
+            
+            // 行4: 表头第一行（合并D4:I4, J4:O4）
+            data.push([
+                '序号', '罐区名称', '对应储罐编号',
+                '储罐使用情况', '', '', '', '', '',
+                '存储货物情况', '', '', '', '', '',
+                '用电量（千瓦时）', '备注'
+            ]);
+            // 行5: 表头第二行
+            data.push([
+                '', '', '',
+                '使用状态\n（正常使用/短期停用/长期停用）', '权属类型\n(自用/租出)',
+                '承租企业名称/承租个人名称', '承租企业统一社会信用代码/承租个人身份证号',
+                '承租企业省份/承租个人省份', '租赁期限',
+                '货物名称', '期初库存\n（吨）', '入库数量（吨）', '出库数量（吨）', '期末库存（吨）', '货物执行标准',
+                '', ''
+            ]);
+
+            // 数据行
+            goodsRecords.forEach((record, index) => {
+                data.push([
+                    index + 1,
+                    record.areaName,
+                    record.tankCode,
+                    record.status,
+                    record.ownership,
+                    record.renterName || '',
+                    record.renterCode || '',
+                    record.renterProvince || '',
+                    record.leaseTerm ? formatDateForExcel(record.leaseTerm) : '',
+                    record.goodsName,
+                    record.opening || 0,
+                    record.inbound || 0,
+                    record.outbound || 0,
+                    record.ending || 0,
+                    record.standard || '',
+                    record.power || '',
+                    ''
+                ]);
+            });
+
+            // 填表人
+            data.push([]);
+            data.push(['填表人：', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '']);
+
+            return data;
+        }
+
+        function generateSheet3() {
+            const data = [];
+
+            // 获取表单值
+            const companyName = document.getElementById('companyName').value || '';
+            const taxId = document.getElementById('taxId').value || '';
+
+            // 行1: 附表3
+            data.push(['附表3']);
+            // 行2: 标题（合并A2:K2）
+            data.push(['石化产品仓储罐区物流信息统计表']);
+            // 行3: 纳税人信息（合并I3:J3）
+            data.push([
+                '纳税人名称（盖章）：', '', '', '', '', '',
+                '纳税人识别号（统一社会信用代码）：', '', '', '', ''
+            ]);
+            // 填入纳税人信息
+            data[2][0] = '纳税人名称（盖章）：' + companyName;
+            data[2][6] = '纳税人识别号（统一社会信用代码）：' + taxId;
+            
+            // 行4: 表头
+            data.push([
+                '序号', '出入库类别', '日期', '时间', '货物名称',
+                '储罐编号', '储罐实际使用企业名称', '储罐实际使用企业\n统一社会信用代码',
+                '货物计量数据（吨）', '运输车船信息', '备注'
+            ]);
+
+            logisticsRecords.forEach((record, index) => {
+                data.push([
+                    index + 1,
+                    record.type,
+                    record.date ? formatDateForExcel(record.date) : '',
+                    record.time,
+                    record.goodsName,
+                    record.tankCode,
+                    record.renterName || '',
+                    record.renterCode || '',
+                    record.amount,
+                    record.transport || '',
+                    record.remark || ''
+                ]);
+            });
+
+            // 填表人
+            data.push([]);
+            data.push(['填表人：', '', '', '', '', '', '', '', '', '', '']);
+
+            return data;
+        }
+
+        function validateForExport() {
+            // 基础验证
+            const taxIdValue = document.getElementById('taxId').value.trim();
+            if (!taxIdValue) { showToast('请填写纳税人识别号', 'error'); return false; }
+            if (taxIdValue.length !== 18) { showToast('纳税人识别号必须为18位', 'error'); return false; }
+            if (!document.getElementById('companyName').value.trim()) { showToast('请填写纳税人名称', 'error'); return false; }
+            if (!document.getElementById('taxAuthority').value.trim()) { showToast('请选择主管税务机关', 'error'); return false; }
+            if (!document.getElementById('taxRegDate').value.trim()) { showToast('请选择税务登记时间', 'error'); return false; }
+            if (!document.getElementById('contact').value.trim()) { showToast('请填写法定代表人', 'error'); return false; }
+            if (!document.getElementById('phone').value.trim()) { showToast('请填写联系人及联系方式', 'error'); return false; }
+            if (!document.getElementById('businessScope').value.trim()) { showToast('请填写经营范围', 'error'); return false; }
+
+            // 验证表1是否有数据（罐区储罐信息）
+            if (tankAreas.length === 0) {
+                showToast('表1（罐区储罐信息）不能为空，请先添加罐区储罐数据后再导出', 'error');
+                return false;
+            }
+
+            // 验证表1每个罐区的储罐信息完整性
+            let table1Incomplete = false;
+            const allTable1Tanks = [];
+            tankAreas.forEach(area => {
+                if (!area.name) { showToast('存在罐区名称为空的记录，请完善后再导出', 'error'); table1Incomplete = true; return; }
+                if (!area.location) { showToast('罐区"' + area.name + '"的地点为空，请完善后再导出', 'error'); table1Incomplete = true; return; }
+                if (!area.coords) { showToast('罐区"' + area.name + '"的经纬度为空，请完善后再导出', 'error'); table1Incomplete = true; return; }
+                if (!validateCoords(area.coords)) { showToast('罐区"' + area.name + '"的经纬度格式错误，请检查后再导出', 'error'); table1Incomplete = true; return; }
+                area.tanks.forEach(tank => {
+                    if (!tank.code) { showToast('存在储罐编号为空的记录，请完善后再导出', 'error'); table1Incomplete = true; return; }
+                    if (!tank.type) { showToast('储罐编号"' + tank.code + '"的储罐种类为空，请完善后再导出', 'error'); table1Incomplete = true; return; }
+                    if (tank.volume === undefined || tank.volume === '' || tank.volume === null) { showToast('储罐编号"' + tank.code + '"的储罐容积为空，请完善后再导出', 'error'); table1Incomplete = true; return; }
+                    if (tank.capacity === undefined || tank.capacity === '' || tank.capacity === null) { showToast('储罐编号"' + tank.code + '"的储罐容量为空，请完善后再导出', 'error'); table1Incomplete = true; return; }
+                    if (!tank.productType) { showToast('储罐编号"' + tank.code + '"的产品种类为空，请完善后再导出', 'error'); table1Incomplete = true; return; }
+                    if (!tank.products) { showToast('储罐编号"' + tank.code + '"的产品名称为空，请完善后再导出', 'error'); table1Incomplete = true; return; }
+                    if (!tank.status) { showToast('储罐编号"' + tank.code + '"的使用状态为空，请完善后再导出', 'error'); table1Incomplete = true; return; }
+                    if (!tank.ownership) { showToast('储罐编号"' + tank.code + '"的权属类型为空，请完善后再导出', 'error'); table1Incomplete = true; return; }
+                    allTable1Tanks.push({
+                        areaId: area.id,
+                        areaName: area.name,
+                        tankCode: tank.code,
+                        products: tank.products,
+                        status: tank.status,
+                        ownership: tank.ownership
+                    });
+                });
+            });
+            if (table1Incomplete) return false;
+
+            // 验证表1和表2的储罐信息一致性（当表2有数据时）
+            if (goodsRecords.length > 0) {
+                const table1TankMap = new Map();
+                allTable1Tanks.forEach(t => table1TankMap.set(t.tankCode, t));
+
+                const inconsistencies = [];
+                const table2TankCodes = new Set();
+                
+                goodsRecords.forEach(record => {
+                    table2TankCodes.add(record.tankCode);
+                    const table1Tank = table1TankMap.get(record.tankCode);
+                    if (table1Tank) {
+                        // 比对罐区名称
+                        if (table1Tank.areaName !== record.areaName) {
+                            inconsistencies.push(`储罐编号"${record.tankCode}"：表1罐区名称"${table1Tank.areaName}"与表2罐区名称"${record.areaName}"不一致`);
+                        }
+                        // 比对产品名称
+                        if (table1Tank.products !== record.goodsName) {
+                            inconsistencies.push(`储罐编号"${record.tankCode}"：表1产品名称"${table1Tank.products}"与表2货物名称"${record.goodsName}"不一致`);
+                        }
+                        // 比对使用状态
+                        if (table1Tank.status !== record.status) {
+                            inconsistencies.push(`储罐编号"${record.tankCode}"：表1使用状态"${table1Tank.status}"与表2使用状态"${record.status}"不一致`);
+                        }
+                        // 比对权属类型
+                        if (table1Tank.ownership !== record.ownership) {
+                            inconsistencies.push(`储罐编号"${record.tankCode}"：表1权属类型"${table1Tank.ownership}"与表2权属类型"${record.ownership}"不一致`);
+                        }
+                    } else {
+                        inconsistencies.push(`表2中储罐编号"${record.tankCode}"在表1中不存在`);
+                    }
+                });
+
+                // 检查表1中是否有储罐未添加到表2
+                allTable1Tanks.forEach(t => {
+                    if (!table2TankCodes.has(t.tankCode)) {
+                        inconsistencies.push(`表1中储罐编号"${t.tankCode}"（罐区"${t.areaName}"）未添加到表2，请先点击"一键刷新表1数据"`);
+                    }
+                });
+
+                if (inconsistencies.length > 0) {
+                    const msg = inconsistencies.slice(0, 3).join('\n') + (inconsistencies.length > 3 ? `\n...还有${inconsistencies.length - 3}个不一致` : '');
+                    showToast(`表1与表2数据不一致：\n${msg}`, 'error');
+                    return false;
+                }
+            }
+
+            // 验证表2有储罐数据但必填字段为空
+            if (goodsRecords.length > 0) {
+                const incompleteRecords = goodsRecords.filter(r => {
+                    return !r.areaName || !r.tankCode || 
+                           !r.status || !r.ownership ||
+                           !r.goodsName || 
+                           r.opening === undefined || r.opening === '' ||
+                           r.inbound === undefined || r.inbound === '' ||
+                           r.outbound === undefined || r.outbound === '' ||
+                           !r.standard || !r.power;
+                });
+                
+                if (incompleteRecords.length > 0) {
+                    const msg = incompleteRecords.slice(0, 3).map(r => 
+                        `储罐${r.tankCode || '未知'}：${!r.areaName ? '罐区名称' : !r.tankCode ? '储罐编号' : !r.status ? '使用状态' : !r.ownership ? '权属类型' : !r.goodsName ? '货物名称' : r.opening === undefined || r.opening === '' ? '期初库存' : r.inbound === undefined || r.inbound === '' ? '入库数量' : r.outbound === undefined || r.outbound === '' ? '出库数量' : !r.standard ? '货物执行标准' : '用电量'}`
+                    ).join('、') + (incompleteRecords.length > 3 ? `...等${incompleteRecords.length}条` : '');
+                    showToast(`表2有 ${incompleteRecords.length} 条记录的必填项未填写完整：${msg}，请完善后再导出`, 'error');
+                    return false;
+                }
+            }
+
+            // 验证表3物流记录必填字段
+            if (logisticsRecords.length > 0) {
+                const incompleteLogistics = logisticsRecords.filter(r => {
+                    return !r.type || !r.date || !r.time || 
+                           !r.goodsName || !r.tankCode || 
+                           !r.amount || r.amount === 0 ||
+                           !r.transport;
+                });
+                
+                if (incompleteLogistics.length > 0) {
+                    const msg = incompleteLogistics.slice(0, 3).map(r => 
+                        `序号${r.id || '未知'}：${!r.type ? '出入库类别' : !r.date ? '日期' : !r.time ? '时间' : !r.goodsName ? '货物名称' : !r.tankCode ? '储罐编号' : !r.amount || r.amount === 0 ? '计量数据' : '运输车船信息'}`
+                    ).join('、') + (incompleteLogistics.length > 3 ? `...等${incompleteLogistics.length}条` : '');
+                    showToast(`表3有 ${incompleteLogistics.length} 条记录的必填项未填写完整：${msg}，请完善后再导出`, 'error');
+                    return false;
+                }
+            }
+
+            // 验证表3与表2数据一致性检查
+            if (goodsRecords.length > 0 && logisticsRecords.length > 0) {
+                // 获取所有有数据的月份
+                const monthsSet = new Set();
+                goodsRecords.forEach(r => { if (r.reportMonth) monthsSet.add(r.reportMonth); });
+                logisticsRecords.forEach(r => { if (r.reportMonth) monthsSet.add(r.reportMonth); });
+
+                for (const month of monthsSet) {
+                    // 表2该月出入库总量
+                    let table2In = 0, table2Out = 0;
+                    goodsRecords.forEach(r => {
+                        if (r.reportMonth === month) {
+                            table2In += parseFloat(r.inbound) || 0;
+                            table2Out += parseFloat(r.outbound) || 0;
+                        }
+                    });
+
+                    // 表3该月出入库总量
+                    let table3In = 0, table3Out = 0;
+                    logisticsRecords.forEach(r => {
+                        if (r.reportMonth === month) {
+                            if (r.type === '入库') table3In += parseFloat(r.amount) || 0;
+                            else if (r.type === '出库') table3Out += parseFloat(r.amount) || 0;
+                        }
+                    });
+
+                    // 检查差异
+                    const inDiff = (table2In > 0 && table3In > 0) ? Math.abs(table2In - table3In) / table2In * 100 : null;
+                    const outDiff = (table2Out > 0 && table3Out > 0) ? Math.abs(table2Out - table3Out) / table2Out * 100 : null;
+
+                    const monthLabel = month ? month.replace('-', '年') + '月' : '未知月份';
+                    
+                    if ((table2In > 0 || table3In > 0) && inDiff !== null && inDiff > 0.01) {
+                        showToast(`${monthLabel}入库量不一致：表2 ${table2In.toFixed(2)} 吨，表3 ${table3In.toFixed(2)} 吨，请核实后再导出`, 'error');
+                        return false;
+                    }
+                    
+                    if ((table2Out > 0 || table3Out > 0) && outDiff !== null && outDiff > 0.01) {
+                        showToast(`${monthLabel}出库量不一致：表2 ${table2Out.toFixed(2)} 吨，表3 ${table3Out.toFixed(2)} 吨，请核实后再导出`, 'error');
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        // 工具函数
+        function getAllTankCodes() {
+            const codes = [];
+            tankAreas.forEach(area => {
+                area.tanks.forEach(tank => {
+                    codes.push({ id: tank.id, code: tank.code });
+                });
+            });
+            return codes;
+        }
+
+        function validateCoords(coords) {
+            const pattern = /^(\d+\.\d{1,6}),(\d+\.\d{1,6})$/;
+            return pattern.test(coords);
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            if (isNaN(date.getTime())) return dateStr;
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}年${month}月${day}日`;
+        }
+
+        function formatDateDisplay(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            if (isNaN(date.getTime())) return dateStr;
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}年${month}月${day}日`;
+        }
+
+        // 导出Excel时使用的日期格式函数（处理"2025年1月1日-2026年12月31日"格式）
+        function formatDateForExcel(dateStr) {
+            if (!dateStr) return '';
+            
+            // 如果已经是xxxx年xx月xx日格式，直接返回
+            if (dateStr.includes('年') && dateStr.includes('月') && dateStr.includes('日')) {
+                return dateStr;
+            }
+            
+            // 处理 "2025-01-01" 格式
+            const date = new Date(dateStr);
+            if (isNaN(date.getTime())) return dateStr;
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}年${month}月${day}日`;
+        }
+
+        function formatDateForFile(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return `${year}${month}${day}_${hours}${minutes}${seconds}`;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <span class="toast-icon">${type === 'success' ? '√' : type === 'error' ? '×' : '!'}</span>
+                <span class="toast-message">${message}</span>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'toastIn 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function initTankAreaValidation() {
+            document.getElementById('modalAreaCoords').addEventListener('blur', function() {
+                const value = this.value.trim();
+                if (value && !validateCoords(value)) {
+                    this.style.borderColor = '#ff4757';
+                    showToast('经纬度格式错误，示例：116.307612,40.058321', 'error');
+                } else {
+                    this.style.borderColor = '';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
